@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e1014" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Last War: Survival Tactical Ops Hub (PT/EN) — Squads, Research, Gold, VIP, Live VS Schedule & Base Sync." />
+  <title>Last War — Tactical Ops Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e1014;
+      --surface: #151820;
+      --surface-2: #1c202b;
+      --surface-3: #232836;
+      --border: #2a3040;
+      --border-strong: #3a4256;
+      --text: #eceff4;
+      --muted: #8b95a8;
+      --accent: #e5a00d;
+      --accent-dim: rgba(229, 160, 13, 0.12);
+      --accent-border: rgba(229, 160, 13, 0.35);
+      --ok: #22c55e;
+      --ok-dim: rgba(34, 197, 94, 0.12);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.12);
+      --info: #38bdf8;
+      --info-dim: rgba(56, 189, 248, 0.12);
+      --radius: 6px;
+      --font-display: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .icon { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .icon-sm { width: 13px; height: 13px; }
+
+    /* Aviso discreto para navegadores internos (WhatsApp/Discord) */
+    .webview-bar {
+      display: none;
+      background: #231c0d;
+      border-bottom: 1px solid var(--accent-border);
+      color: #f6d379;
+      font-size: 0.76rem;
+      padding: 6px 14px;
+      text-align: center;
+    }
+    .webview-bar.show { display: block; }
+
+    /* Header tatico compacto (~68px) */
+    header {
+      background: rgba(14, 16, 20, 0.94);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 6px 14px 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 32px;
+      padding-bottom: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #0e1014;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .hq-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .ally-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .hud-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hud-metrics::-webkit-scrollbar { display: none; }
+    .hud-metrics .m-item { display: inline-flex; align-items: center; gap: 5px; }
+    .hud-metrics b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); font-weight: 700; }
+    .hud-metrics .m-gold b { color: var(--accent); }
+    .hud-metrics .m-gem b { color: var(--info); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .lang-switch button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 4px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-switch button.active {
+      background: var(--surface-3);
+      color: #fff;
+    }
+
+    .btn-sync-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent);
+      color: #0e1014;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s ease;
+    }
+    .btn-sync-top:hover { filter: brightness(1.08); }
+
+    /* Micro-faixa mobile para manter Ouro e Diamantes sempre visiveis */
+    .mobile-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0 6px;
+      border-top: 1px solid rgba(42, 48, 64, 0.55);
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .mobile-strip b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+    .mobile-strip .ms-gold b { color: var(--accent); }
+    .mobile-strip .ms-gem b { color: var(--info); }
+
+    nav.tabs {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      border-top: 1px solid rgba(42, 48, 64, 0.55);
+    }
+    nav.tabs::-webkit-scrollbar { display: none; }
+
+    nav.tabs button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    nav.tabs button:hover { color: var(--text); }
+    nav.tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+
+    section.panel { display: none; }
+    section.panel.active { display: block; }
+
+    /* Tipografia de secao */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #f3f5f8;
+      margin-bottom: 8px;
+    }
+
+    p { margin-bottom: 8px; color: #c7d0df; font-size: 0.88rem; }
+
+    /* Faixa ao vivo do Evento VS de hoje */
+    .live-vs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .live-vs-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px var(--ok-dim);
+      flex-shrink: 0;
+    }
+
+    .live-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .live-vs-text { font-size: 0.85rem; color: var(--text); }
+    .live-vs-save { font-size: 0.8rem; color: var(--muted); }
+
+    /* Banner de primeira vez */
+    .welcome-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+    .welcome-bar.hidden { display: none; }
+
+    /* Grids e superficies */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .kpi-sub { font-size: 0.77rem; color: var(--muted); margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .box-accent { border-color: var(--accent-border); }
+
+    .note-strip {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      padding: 10px 13px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: #d6deeb;
+    }
+    .note-strip.danger { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.07); }
+    .note-strip.ok { border-left-color: var(--ok); background: rgba(34, 197, 94, 0.07); }
+
+    ul, ol { padding-left: 18px; margin-bottom: 8px; }
+    li { margin-bottom: 5px; color: #c7d0df; font-size: 0.87rem; }
+    li strong { color: #fff; }
+
+    /* Tags minimalistas */
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--surface-3);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tag.amber { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-border); }
+    .tag.ok { background: var(--ok-dim); color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+    .tag.danger { background: var(--danger-dim); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .tag.info { background: var(--info-dim); color: var(--info); border-color: rgba(56, 189, 248, 0.35); }
+
+    .text-amber { color: var(--accent); }
+    .text-ok { color: var(--ok); }
+    .text-danger { color: #f87171; }
+    .text-info { color: var(--info); }
+
+    /* Tabelas densas */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+
+    table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 0.84rem; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.row-today td { background: rgba(229, 160, 13, 0.08); }
+    tr.row-today td:first-child { border-left: 3px solid var(--accent); }
+
+    /* Barras de tecnologia */
+    .tech-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      margin-bottom: 9px;
+    }
+
+    .tech-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .tech-title { font-weight: 700; font-size: 0.9rem; color: #fff; }
+    .tech-pct { font-family: var(--font-mono); font-weight: 700; font-size: 0.86rem; color: var(--accent); margin-left: 8px; }
+    .bar-bg { height: 6px; background: #0a0c10; border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+    .bar-fg { height: 100%; border-radius: 3px; transition: width 0.3s ease; background: var(--accent); }
+    .bar-fg.ok { background: var(--ok); }
+    .bar-fg.danger { background: var(--danger); }
+
+    /* Esquadroes */
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    /* Checklist */
+    .ck-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .ck-item:hover { border-color: var(--border-strong); }
+    .ck-item input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+    .ck-item.done { opacity: 0.55; border-color: rgba(34, 197, 94, 0.35); }
+    .ck-item.done .ck-t { text-decoration: line-through; color: #86efac; }
+    .ck-t { font-weight: 600; color: #fff; display: block; font-size: 0.88rem; }
+    .ck-d { font-size: 0.79rem; color: var(--muted); }
+
+    /* Botoes */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0e1014; font-weight: 700; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-3); }
+    .btn-danger { background: transparent; color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-dim); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* Inputs */
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: #0a0c10;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    select { font-family: var(--font-sans); }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .field label { display: block; font-size: 0.71rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+
+    /* Videos */
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-thumb { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+    .video-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; transition: opacity 0.2s ease; }
+    .video-card:hover .video-thumb img { opacity: 1; }
+    .play-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.28);
+    }
+    .play-circle {
+      width: 48px;
+      height: 34px;
+      border-radius: 6px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-body { padding: 12px 13px 14px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 10px; }
+    .video-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+    iframe.yt-frame { width: 100%; height: 100%; border: 0; }
+
+    /* Rodape */
+    footer {
+      max-width: 1180px;
+      margin: 26px auto 0;
+      padding: 14px 14px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.77rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-footer-support {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-footer-support:hover { border-color: var(--accent-border); color: var(--accent); }
+
+    /* Modais (Sync/Atualizar Base e Apoio/Feedback) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 540px;
+      padding: 16px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-card.wide { max-width: 820px; }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { border-color: var(--danger); color: #f87171; }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .modal-tabs button {
+      flex: 1;
+      min-width: 110px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-tabs button.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .modal-pane { display: none; }
+    .modal-pane.active { display: block; }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .step-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 9px 10px;
+      font-size: 0.79rem;
+    }
+    .step-k { font-family: var(--font-mono); color: var(--accent); font-weight: 700; margin-right: 4px; }
+
+    .vote-group { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 4px; }
+    .vote-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: #0a0c10;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: #d6deeb;
+      cursor: pointer;
+    }
+    .vote-opt:hover { border-color: var(--accent-border); }
+    .vote-opt input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
+    .support-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .pix-code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      background: #0a0c10;
+      padding: 7px 9px;
+      border-radius: 4px;
+      border: 1px dashed var(--accent-border);
+      word-break: break-all;
+      margin: 6px 0 8px;
+    }
+
+    .hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--ok);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 0.81rem;
+      padding: 9px 14px;
+      border-radius: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--danger); color: #fff; }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner { padding: 6px 10px 0; }
+      .hud-metrics { display: none; }
+      .ally-tag { display: none; }
+      .mobile-strip { display: flex; }
+      main { padding: 0 10px; margin-top: 12px; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Aviso automatico para navegadores in-app (WhatsApp/Discord/Instagram) -->
+  <div class="webview-bar" id="webviewBar" data-i18n="webview_warn"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-mark">LW</span>
+          <span class="brand-title" id="hdrBrand">Last War Ops</span>
+          <span class="hq-badge" id="hdrHq">HQ 10</span>
+          <span class="ally-tag" id="hdrAlly">Aliança</span>
+        </div>
+
+        <div class="hud-metrics" aria-label="Base metrics">
+          <span class="m-item"><span data-i18n="hdr_power">Poder</span> <b id="hdrPower">2,00M</b></span>
+          <span class="m-item m-gold"><span data-i18n="hdr_gold">Ouro</span> <b id="hdrGold">500K</b></span>
+          <span class="m-item m-gem"><span data-i18n="hdr_diam">Diamantes</span> <b id="hdrDiamonds">3.000</b></span>
+          <span class="m-item"><span data-i18n="hdr_sq1">Esq.1</span> <b id="hdrSquadTech">10%</b></span>
+        </div>
+
+        <div class="top-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button id="langPtBtn" type="button">PT</button>
+            <button id="langEnBtn" type="button">EN</button>
+          </div>
+          <button class="btn-sync-top" id="openSyncBtn" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span data-i18n="hdr_update">Atualizar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Faixa mobile para manter numeros criticos sempre visiveis -->
+      <div class="mobile-strip">
+        <span><span data-i18n="hdr_power">Poder</span>: <b id="mobPower">2,00M</b></span>
+        <span class="ms-gold"><span data-i18n="hdr_gold">Ouro</span>: <b id="mobGold">500K</b></span>
+        <span class="ms-gem"><span data-i18n="hdr_diam_short">Diam.</span>: <b id="mobDiamonds">3.000</b></span>
+        <span><span data-i18n="hdr_sq1">Esq.1</span>: <b id="mobSquadTech">10%</b></span>
+      </div>
+
+      <nav class="tabs" id="navTabs" role="tablist">
+        <button class="active" data-tab="base" type="button" data-i18n="tab_base">Base</button>
+        <button data-tab="esquadroes" type="button" data-i18n="tab_squads">Esquadrões</button>
+        <button data-tab="pesquisas" type="button" data-i18n="tab_tech">Pesquisas</button>
+        <button data-tab="recursos" type="button" data-i18n="tab_res_vip">Recursos &amp; VIP</button>
+        <button data-tab="eventos" type="button" data-i18n="tab_events">Eventos</button>
+        <button data-tab="rotina" type="button" data-i18n="tab_routine">Rotina</button>
+        <button data-tab="videos" type="button" data-i18n="tab_videos">Vídeos</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Banner inicial para novos jogadores -->
+    <div class="welcome-bar" id="welcomeBanner">
+      <div data-i18n-html="welcome_text"></div>
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <button class="btn btn-primary" id="bannerSetupBtn" type="button" data-i18n="welcome_cta">Configurar Base</button>
+        <button class="btn btn-secondary" id="bannerDismissBtn" type="button" data-i18n="welcome_close">Fechar</button>
+      </div>
+    </div>
+
+    <!-- Indicador ao vivo do Evento VS de hoje -->
+    <div class="live-vs-bar" id="liveVsBar">
+      <div class="live-vs-left">
+        <span class="live-dot"></span>
+        <span class="live-tag" id="liveVsDayTag">HOJE</span>
+        <span class="live-vs-text" id="liveVsTheme"></span>
+      </div>
+      <div class="live-vs-save" id="liveVsSave"></div>
+    </div>
+
+    <!-- ABA 1: BASE -->
+    <section id="base" class="panel active">
+      <div class="sec-head">
+        <h2 data-i18n="base_title">Visão da Base</h2>
+        <span class="tag amber" id="baseDateTag">Exemplo</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="lbl_hq_power">Sede &amp; Poder</div>
+          <div class="kpi-val" id="cardHq">HQ 10</div>
+          <div class="kpi-sub mono" id="cardPowerNote">2.000.000</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="lbl_gold_avail">Ouro</div>
+          <div class="kpi-val text-amber" id="cardGold">500K</div>
+          <div class="kpi-sub" id="cardOtherRes">Comida: 5M · Ferro: 5M</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="lbl_diam_vip">Diamantes &amp; VIP</div>
+          <div class="kpi-val text-info" id="cardDiamonds">3.000</div>
+          <div class="kpi-sub" id="cardVipNote"></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label" data-i18n="lbl_crit_tech">Tech Esquadrão 1</div>
+          <div class="kpi-val" id="cardTechSummary">10%</div>
+          <div class="kpi-sub mono" id="cardTechSub"></div>
+        </div>
+      </div>
+
+      <div class="note-strip danger">
+        <strong data-i18n="base_alerts_title">Pontos de Atenção Agora:</strong>
+        <ol id="dynamicAlerts" style="margin-top:6px; margin-bottom:0;"></ol>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3 data-i18n="base_focus_title">Prioridades da Semana</h3>
+          <ul id="dynamicFocus"></ul>
+        </div>
+        <div class="box">
+          <h3 data-i18n="base_rush_title">Ordem de Construção (HQ Rush)</h3>
+          <div class="note-strip" style="margin-bottom:10px; padding:8px 11px;">
+            <strong data-i18n="base_next_reqs_lbl">Próximos pré-requisitos:</strong> <span id="dynamicNextReqs"></span>
+          </div>
+          <ol data-i18n-html="base_rush_list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: ESQUADROES -->
+    <section id="esquadroes" class="panel">
+      <div class="sec-head">
+        <h2 data-i18n="sq_title">Formações &amp; Esquadrões</h2>
+      </div>
+      <div class="note-strip" data-i18n-html="sq_faction_alert"></div>
+
+      <div class="box box-accent">
+        <h3 data-i18n="sq_custom_title">Esquadrão 1 Recomendado (Sua Conta)</h3>
+        <p style="font-size:0.83rem; color:var(--muted);" id="customSquadNote"></p>
+        <div id="customSquadContainer"></div>
+      </div>
+
+      <div class="grid-2" data-i18n-html="sq_main_cards"></div>
+      <div class="grid-3" data-i18n-html="sq_extra_cards"></div>
+    </section>
+
+    <!-- ABA 3: PESQUISAS -->
+    <section id="pesquisas" class="panel">
+      <div class="sec-head">
+        <h2 data-i18n="tech_title">Centro Tecnológico</h2>
+      </div>
+      <div class="note-strip" data-i18n-html="tech_rule_alert"></div>
+      <div id="dynamicTechList"></div>
+      <div class="box" data-i18n-html="tech_roadmap_card"></div>
+    </section>
+
+    <!-- ABA 4: RECURSOS & VIP -->
+    <section id="recursos" class="panel">
+      <div class="sec-head">
+        <h2 data-i18n="gold_title">Farm de Ouro</h2>
+      </div>
+      <div class="table-wrap" data-i18n-html="gold_table"></div>
+
+      <div class="sec-head" style="margin-top:18px;">
+        <h2 data-i18n="vip_title">Diamantes &amp; VIP (7d → 30d)</h2>
+      </div>
+      <div class="note-strip ok" data-i18n-html="vip_intro_alert"></div>
+      <div class="table-wrap" data-i18n-html="vip_table"></div>
+      <div class="grid-2" data-i18n-html="vip_cards"></div>
+
+      <div class="sec-head" style="margin-top:18px;">
+        <h2 data-i18n="inv_title">Cristais &amp; Inventário</h2>
+      </div>
+      <div class="grid-2" data-i18n-html="inv_cards"></div>
+    </section>
+
+    <!-- ABA 5: EVENTOS -->
+    <section id="eventos" class="panel">
+      <div class="sec-head">
+        <h2 data-i18n="ev_title">Duelo VS &amp; Corrida Armamentista</h2>
+      </div>
+      <div class="note-strip" data-i18n-html="ev_double_dip"></div>
+      <div class="table-wrap" id="vsTableWrap"></div>
+      <div class="grid-3" data-i18n-html="ev_arms_cards"></div>
+    </section>
+
+    <!-- ABA 6: ROTINA DIARIA -->
+    <section id="rotina" class="panel">
+      <div class="sec-head">
+        <h2 data-i18n="rot_title">Rotina Diária</h2>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="mono" style="font-size:0.8rem; color:var(--muted);" id="checklistStats">0/8</span>
+          <button class="btn btn-danger" id="resetChecklistBtn" type="button" data-i18n="rot_reset">Resetar</button>
+        </div>
+      </div>
+      <div class="bar-bg" style="height:7px; margin-bottom:12px;"><div class="bar-fg ok" id="progressFill" style="width:0%;"></div></div>
+      <div id="checklistContainer"></div>
+    </section>
+
+    <!-- ABA 7: VIDEOS -->
+    <section id="videos" class="panel">
+      <div class="sec-head">
+        <h2 data-i18n="vid_title">Guias em Vídeo</h2>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted);" data-i18n-html="vid_sub"></p>
+      <div class="grid-3" id="videoGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div data-i18n-html="footer_note"></div>
+    <button class="btn-footer-support" id="openSupportBtn" type="button">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+      <span data-i18n="btn_support_footer">Apoio &amp; Feedback</span>
+    </button>
+  </footer>
+
+  <!-- MODAL DEDICADO: ATUALIZAR BASE / SYNC / HISTORICO -->
+  <div class="modal-backdrop" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 id="syncModalTitle" style="margin:0;" data-i18n="sync_title">Atualizar Base, Sync &amp; Histórico</h3>
+        <button class="modal-close" id="closeSyncBtn" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" id="syncModalTabs">
+        <button class="active" data-spane="paneJson" type="button" data-i18n="stab_json">4 Prints + JSON</button>
+        <button data-spane="paneManual" type="button" data-i18n="stab_manual">Edição Manual</button>
+        <button data-spane="paneHistory" type="button" data-i18n="stab_history">Histórico &amp; Backup</button>
+      </div>
+
+      <!-- PANE 1: 4 PRINTS + JSON -->
+      <div id="paneJson" class="modal-pane active">
+        <p style="font-size:0.83rem; color:var(--muted);" data-i18n-html="upd_intro_short"></p>
+        <div class="step-grid" data-i18n-html="upd_steps"></div>
+        <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+          <button class="btn btn-primary" id="copyPromptBtn" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span data-i18n="btn_copy_prompt">Copiar Prompt Mestre</span>
+          </button>
+          <button class="btn btn-secondary" id="copyStateBtn" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+            <span data-i18n="btn_copy_state">Copiar Estado (PC ↔ Celular)</span>
+          </button>
+        </div>
+        <textarea id="jsonInput" rows="6" placeholder="..."></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="applyJsonBtn" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="btn_apply_json">Aplicar JSON</span>
+          </button>
+          <button class="btn btn-danger" id="resetStateBtn" type="button" data-i18n="btn_reset_state">Resetar</button>
+        </div>
+      </div>
+
+      <!-- PANE 2: EDICAO MANUAL -->
+      <div id="paneManual" class="modal-pane">
+        <div class="form-grid">
+          <div class="field"><label for="inpPlayer" data-i18n="fld_nick">Nick</label><input id="inpPlayer" type="text" /></div>
+          <div class="field"><label for="inpAlly" data-i18n="fld_ally">Aliança</label><input id="inpAlly" type="text" /></div>
+          <div class="field"><label for="inpHq" data-i18n="fld_hq">Sede (HQ)</label><input id="inpHq" type="number" min="1" max="40" /></div>
+          <div class="field"><label for="inpPower" data-i18n="fld_power">Poder</label><input id="inpPower" type="text" /></div>
+          <div class="field"><label for="inpGold" data-i18n="fld_gold">Ouro</label><input id="inpGold" type="text" /></div>
+          <div class="field"><label for="inpDiamonds" data-i18n="fld_diam">Diamantes</label><input id="inpDiamonds" type="number" min="0" /></div>
+          <div class="field"><label for="inpFood" data-i18n="fld_food">Comida</label><input id="inpFood" type="text" /></div>
+          <div class="field"><label for="inpIron" data-i18n="fld_iron">Ferro</label><input id="inpIron" type="text" /></div>
+          <div class="field"><label for="inpTechSq1" data-i18n="fld_tsq1">Esq. 1 (%)</label><input id="inpTechSq1" type="number" min="0" max="100" /></div>
+          <div class="field"><label for="inpTechDev" data-i18n="fld_tdev">Desenv. (%)</label><input id="inpTechDev" type="number" min="0" max="100" /></div>
+          <div class="field"><label for="inpTechEco" data-i18n="fld_teco">Econ. (%)</label><input id="inpTechEco" type="number" min="0" max="100" /></div>
+          <div class="field"><label for="inpTechUni" data-i18n="fld_tuni">Unid. (%)</label><input id="inpTechUni" type="number" min="0" max="100" /></div>
+          <div class="field"><label for="inpTechHer" data-i18n="fld_ther">Herói (%)</label><input id="inpTechHer" type="number" min="0" max="100" /></div>
+          <div class="field"><label for="inpTechVs" data-i18n="fld_tvs">Duelo VS (%)</label><input id="inpTechVs" type="number" min="0" max="100" /></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="saveManualBtn" type="button" data-i18n="btn_save_manual">Salvar Alterações</button>
+        </div>
+      </div>
+
+      <!-- PANE 3: HISTORICO & BACKUP -->
+      <div id="paneHistory" class="modal-pane">
+        <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+          <button class="btn btn-secondary" id="downloadBackupBtn" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="btn_backup">Exportar .json</span>
+          </button>
+          <button class="btn btn-secondary" id="importFileTriggerBtn" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="btn_import_file">Importar .json</span>
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+        <div class="table-wrap" style="margin-bottom:0;">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_date">Data</th>
+                <th data-i18n="th_hq">HQ</th>
+                <th data-i18n="th_power">Poder</th>
+                <th data-i18n="th_gain">Ganho</th>
+                <th data-i18n="th_gold">Ouro</th>
+                <th data-i18n="th_diam">Diam.</th>
+                <th data-i18n="th_sq1">Esq.1</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL APOIO & FEEDBACK -->
+  <div class="modal-backdrop" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="supportModalTitle" style="margin:0;" data-i18n="mod_title">Apoio &amp; Feedback — Andejo Dev</h3>
+        <button class="modal-close" id="closeSupportBtn" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-tabs" id="supportModalTabs">
+        <button class="active" data-mpane="paneFeedback" type="button" data-i18n="mod_tab_fb">Feedback</button>
+        <button data-mpane="paneSupport" type="button" data-i18n="mod_tab_sup">Apoiar Projeto</button>
+      </div>
+
+      <div id="paneFeedback" class="modal-pane active">
+        <p style="font-size:0.83rem; color:var(--muted);" data-i18n="mod_fb_intro"></p>
+        <form id="feedbackForm" novalidate>
+          <input type="checkbox" id="fbBotcheck" class="hp-field" tabindex="-1" autocomplete="off" />
+          <div class="field" style="margin-bottom:8px;">
+            <label for="fbType" data-i18n="mod_fb_type_lbl">Tipo</label>
+            <select id="fbType">
+              <option value="suggestion" data-i18n="mod_fb_opt1">Sugestão de melhoria</option>
+              <option value="pro_interest" data-i18n="mod_fb_opt2">Quero versão PRO (upload direto + sync nuvem)</option>
+              <option value="bug" data-i18n="mod_fb_opt3">Reportar erro / bug</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label data-i18n="mod_fb_vote_lbl">Qual recurso você quer primeiro?</label>
+            <div class="vote-group" id="fbVoteGroup">
+              <label class="vote-opt"><input type="checkbox" name="fbVote" value="Upload direto dos 4 prints (sem ChatGPT/Gemini)" /><span data-i18n="mod_fb_v1">Upload direto dos 4 prints (sem sair do site)</span></label>
+              <label class="vote-opt"><input type="checkbox" name="fbVote" value="Sync automático PC ↔ Celular na nuvem" /><span data-i18n="mod_fb_v2">Sync automático PC ↔ Celular na nuvem</span></label>
+              <label class="vote-opt"><input type="checkbox" name="fbVote" value="Calculadora de recursos (HQ / T10 / Ouro)" /><span data-i18n="mod_fb_v3">Calculadora de recursos (HQ / T10 / Ouro)</span></label>
+              <label class="vote-opt"><input type="checkbox" name="fbVote" value="Painel para líderes R4/R5 da aliança" /><span data-i18n="mod_fb_v4">Painel para líderes R4/R5 da aliança</span></label>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label for="fbContact" data-i18n="mod_fb_contact_lbl">Discord ou E-mail (opcional)</label>
+            <input id="fbContact" type="text" maxlength="100" />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="fbMessage" data-i18n="mod_fb_msg_lbl">Mensagem</label>
+            <textarea id="fbMessage" rows="3" maxlength="1500"></textarea>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn btn-primary" id="sendFeedbackBtn" type="submit" data-i18n="mod_fb_send">Enviar Feedback</button>
+            <button class="btn btn-secondary" id="copyFeedbackBtn" type="button" data-i18n="mod_fb_copy">Copiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="paneSupport" class="modal-pane">
+        <p style="font-size:0.83rem; color:var(--muted);" data-i18n="mod_sup_intro"></p>
+        <div id="supportOptionsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Configuracao de producao — Andejo Dev
+      const CREATOR_CONFIG = {
+        pixKey: 'bbd498d8-721d-47f2-835e-bbc79b384a1e',
+        pixName: 'Andejo Dev',
+        kofiUrl: 'https://ko-fi.com/andejodev',
+        web3FormsAccessKey: 'db8ebf75-f81b-436b-9bf4-b4fe83161fe3'
+      };
+
+      const STATE_KEY = 'lw_ops_state_v5';
+      const CHECKLIST_KEY = 'lw_ops_checklist_v5';
+      const BANNER_KEY = 'lw_ops_banner_v5';
+      const LANG_KEY = 'lw_ops_lang_v5';
+      const FB_COOLDOWN_KEY = 'lw_ops_fb_last_ts';
+
+      function detectInitialLang() {
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          if (saved === 'pt' || saved === 'en') return saved;
+        } catch (e) {}
+        return (navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+      }
+
+      let currentLang = detectInitialLang();
+
+      // Calendario vivo do Duelo VS (0=Dom ... 6=Sab)
+      const VS_SCHEDULE = {
+        pt: [
+          { day: 'Domingo', theme: 'Dia de Preparação', doNow: 'Acumule tarefas de Radar (sem coletar) e mande tropas coletarem para voltarem após o reset de Segunda.', saveNext: 'Guarde Estamina e Dados de Drone para Segunda.' },
+          { day: 'Segunda', theme: 'Treinamento de Radar', doNow: 'Coleta de tarefas de Radar, Estamina, Dados de Combate/Chips do Drone e finalização de coletas.', saveNext: 'Construa prédios mas NÃO abra as caixas de presente (Terça).' },
+          { day: 'Terça', theme: 'Expansão da Base', doNow: 'Desembrulhe prédios prontos, aceleradores de construção, sobreviventes, Caminhões UR e Tarefas UR.', saveNext: 'Acumule Radar (sem coletar) para Quarta.' },
+          { day: 'Quarta', theme: 'Era da Ciência', doNow: 'Conclua pesquisas, aceleradores de pesquisa, Medalhas de Valor (Duelo VS) e Baús de Componentes de Drone.', saveNext: 'Segure XP de Herói, fragmentos e tickets para Quinta.' },
+          { day: 'Quinta', theme: 'Treinar Heróis', doNow: 'Gaste todo XP de Herói, fragmentos UR/SSR, medalhas de habilidade e tickets lendários.', saveNext: 'Engatilhe obras/pesquisas e acumule Radar para Sexta.' },
+          { day: 'Sexta', theme: 'Mobilização Total', doNow: 'Promova tropas em cascata (Quartel 2 → 1), conclua obras/pesquisas, Radar e aceleradores gerais.', saveNext: 'Ative Escudo de 24h à noite antes do reset de Sábado.' },
+          { day: 'Sábado', theme: 'Exterminador de Inimigos', doNow: 'PvP entre servidores, Caminhões UR, Tarefas UR e cura. Se não for guerrear, mantenha escudo 24h.', saveNext: 'Prepare Radar e coletas no Domingo para Segunda.' }
+        ],
+        en: [
+          { day: 'Sunday', theme: 'Prep Day', doNow: 'Stack uncollected Radar tasks and send gatherers timed to return after Monday reset.', saveNext: 'Save Stamina and Drone Data for Monday.' },
+          { day: 'Monday', theme: 'Radar Training', doNow: 'Claim stacked Radar tasks, spend Stamina, Drone Battle Data/Chips, and finish gathering.', saveNext: 'Build upgrades but DO NOT unwrap gift boxes (Tuesday).' },
+          { day: 'Tuesday', theme: 'Base Expansion', doNow: 'Unwrap finished buildings, construction speedups, survivors, UR Trucks & UR Secret Tasks.', saveNext: 'Stack Radar tasks (don’t collect) for Wednesday.' },
+          { day: 'Wednesday', theme: 'Age of Science', doNow: 'Finish research, research speedups, Valor Badges (VS Tech) & Drone Component Chests.', saveNext: 'Hoard all Hero XP, shards, and tickets for Thursday.' },
+          { day: 'Thursday', theme: 'Train Heroes', doNow: 'Burn all Hero XP, UR/SSR shards, skill medals, and legendary recruitment tickets.', saveNext: 'Queue builds/research and stack Radar for Friday.' },
+          { day: 'Friday', theme: 'Total Mobilization', doNow: 'Cascade-promote troops (Barracks 2 → 1), finish builds/research, Radar & universal speedups.', saveNext: 'Pop a 24h Shield at night before Saturday reset.' },
+          { day: 'Saturday', theme: 'Enemy Buster', doNow: 'Cross-server PvP, UR Trucks/Tasks, healing speedups. If not fighting, stay shielded all day.', saveNext: 'Prep Radar and gatherers on Sunday for Monday.' }
+        ]
+      };
+
+      const I18N = {
+        pt: {
+          webview_warn: 'Você abriu este link dentro de um app (WhatsApp/Discord). Para não perder seus dados salvos, toque no menu e escolha "Abrir no Chrome/Safari".',
+          hdr_power: 'Poder', hdr_gold: 'Ouro', hdr_diam: 'Diamantes', hdr_diam_short: 'Diam.', hdr_sq1: 'Esq.1', hdr_update: 'Atualizar',
+          tab_base: 'Base', tab_squads: 'Esquadrões', tab_tech: 'Pesquisas', tab_res_vip: 'Recursos & VIP', tab_events: 'Eventos', tab_routine: 'Rotina', tab_videos: 'Vídeos',
+          welcome_text: '<strong>Perfil de exemplo ativo.</strong> Clique em <strong>Configurar Base</strong> para importar 4 prints via Gemini/ChatGPT grátis e salvar os números da sua conta neste aparelho.',
+          welcome_cta: 'Configurar Base', welcome_close: 'Fechar',
+          live_prefix: 'VS HOJE', live_save_prefix: 'Guardar:',
+          base_title: 'Visão da Base', demo_pill: 'Exemplo', updated_prefix: 'Atualizado',
+          lbl_hq_power: 'Sede & Poder', lbl_gold_avail: 'Ouro', lbl_diam_vip: 'Diamantes & VIP', lbl_crit_tech: 'Tech Esquadrão 1',
+          base_alerts_title: 'Pontos de Atenção Agora:',
+          base_focus_title: 'Prioridades da Semana',
+          base_rush_title: 'Ordem de Construção (HQ Rush)',
+          base_next_reqs_lbl: 'Próximos pré-requisitos:',
+          base_rush_list: `
+            <li><strong>Sede primeiro:</strong> baús percentuais de ouro e teto de nível dos heróis escalam com o nível do HQ.</li>
+            <li><strong>1º Centro Tec. + 1 Quartel principal:</strong> acompanhe a Sede e destrave tiers-chave (12, 14, 17, 20, 24).</li>
+            <li><strong>Centro da Facção + Suporte da Aliança:</strong> mais força no Esq. 1 e mais ajudas reduzindo horas de graça.</li>
+            <li><strong>Pause o secundário:</strong> não maximize Armazéns, Comida e Ferro antes da Sede. Foque em <strong>Minas de Ouro</strong> e <strong>Bases de Treinamento</strong>.</li>
+          `,
+          sq_title: 'Formações & Esquadrões',
+          sq_faction_alert: '<strong>Bônus de Facção:</strong> <strong>5 iguais</strong> = +20% HP/ATK/DEF (4+1 = +15%; 3+2 = +10%). Vantagem: <strong>Tanque &gt; Míssil &gt; Aéreo &gt; Tanque</strong> (+20% dano).',
+          sq_custom_title: 'Esquadrão 1 Recomendado (Sua Conta)',
+          sq_main_cards: `
+            <div class="box">
+              <h3>PvE &amp; Farm Diário (Zumbis / Elites)</h3>
+              <p>5 Tanques com <strong>Monica</strong> (+25% Ouro) e <strong>Mason</strong> (dano bônus em monstros):</p>
+              <div class="slot-row"><div><strong>Frente:</strong> Murphy (UR) + Violet (SSR) ou Williams (UR)</div><span class="tag info">Defesa</span></div>
+              <div class="slot-row"><div><strong>Trás:</strong> Kimberly (UR) ou Marshall (UR) + Mason (SSR)</div><span class="tag amber">Dano</span></div>
+              <div class="slot-row"><div><strong>Farm:</strong> Monica (SSR) — <em>Caçadora de Tesouros</em> (+25% Ouro)</div><span class="tag ok">Ouro</span></div>
+            </div>
+            <div class="box">
+              <h3>PvP, Arena &amp; Sábado de Guerra</h3>
+              <p>No PvP, <strong>tire a Monica</strong> e maximize dano/controle dentro da sua facção:</p>
+              <div class="slot-row"><div><strong>Tanque (F2P/Início):</strong> Murphy + Williams/Scarlett | Kimberly + Stetmann/Mason + Marshall</div><span class="tag amber">5 Tanques</span></div>
+              <div class="slot-row"><div><strong>Aéreo (Counter Tanque):</strong> Carlie + Lucius | DVA + Schuyler + Morrison</div><span class="tag info">5 Aéreos</span></div>
+              <div class="slot-row"><div><strong>Míssil (Counter Aéreo):</strong> McGregor + Adam | Tesla + Swift + Fiona</div><span class="tag">5 Mísseis</span></div>
+            </div>
+          `,
+          sq_extra_cards: `
+            <div class="box"><h3>Chefes Procurados</h3><ul><li><strong>Tire a Monica</strong> (não soma dano).</li><li>Use a facção com vantagem no chefe do dia.</li><li>Em chefes fracos, teste <strong>1 tanque + 4 atacantes</strong> para bater recordes.</li></ul></div>
+            <div class="box"><h3>Coleta &amp; Muro</h3><ul><li>Antes de dormir: mande todos os esquadrões para <strong>Minas de Ouro</strong>.</li><li><strong>6 saques/dia:</strong> espione bases sem aliança onde <strong>Ouro &gt; Comida/Ferro</strong>.</li><li>Em ataque de jogador muito mais forte, <strong>desmarque os times do Muro</strong>.</li></ul></div>
+            <div class="box"><h3>Disciplina de XP</h3><ul><li><strong>100% do XP em apenas 5 heróis</strong> (Esq. 1) até o teto da Sede.</li><li>Não desperdice XP em SSRs secundários (Farhad, Richard, Gump, Maxwell, Sarah).</li><li>Fragmentos UR: priorize seu DPS principal (Kimberly/DVA) até 4★/5★.</li></ul></div>
+          `,
+          tech_title: 'Centro Tecnológico',
+          tech_rule_alert: '<strong>Regra de Ouro:</strong> laboratório rodando 24h, priorize <strong>Esquadrão 1</strong> (40%–60%), pegue só <strong>Ouro</strong> em <strong>Economia</strong>, use <strong>Medalhas de Valor</strong> em <strong>Duelo VS</strong> às Quartas e pause <strong>Herói</strong> até HQ 18–20.',
+          tech_roadmap_card: `
+            <h3>Ordem Prática (Início → Mid-Game)</h3>
+            <ol>
+              <li><strong>Fase 1:</strong> leve <strong>Esquadrão 1</strong> para 40%–60% + maximize apenas <strong>Produção e Coleta de Ouro</strong> em <strong>Economia</strong>.</li>
+              <li><strong>Fase 2 (Quartas):</strong> foque <strong>Medalhas de Valor</strong> em <strong>Duelo de Alianças</strong> até liberar os 9 baús do VS.</li>
+              <li><strong>Fase 3 (Dias comuns):</strong> intercale <strong>Desenvolvimento</strong> (Velocidade Obra/Pesquisa) e <strong>Unidades</strong> (Status/Treino).</li>
+              <li><strong>Fase 4 (HQ 20+):</strong> retome <strong>Herói</strong> e avance em <em>Forças Especiais</em> (caminho T10).</li>
+            </ol>
+          `,
+          gold_title: 'Farm de Ouro',
+          gold_table: `
+            <table>
+              <thead><tr><th>Fonte</th><th>Impacto</th><th>Execução</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Invasão Zumbi (Zumbis Dourados)</strong></td><td><span class="tag ok">Altíssimo</span></td><td>A cada ~2 semanas. <strong>Guarde toda Estamina</strong> para matar zumbis pequenos e invocar Chefes Zumbis (milhões de ouro no correio e loja).</td></tr>
+                <tr><td><strong>2. Monica no PvE</strong></td><td><span class="tag ok">Alto</span></td><td>Suba <em>Caçadora de Tesouros</em> e mantenha-a contra Zumbis e Elites (+25% Ouro extra).</td></tr>
+                <tr><td><strong>3. 6 Saques Espionados/dia</strong></td><td><span class="tag ok">Alto</span></td><td>Espione bases abandonadas sem aliança na borda do mapa e ataque só onde <strong>Ouro &gt; Comida e Ferro</strong>.</td></tr>
+                <tr><td><strong>4. Caminhões UR &amp; Tarefas UR</strong></td><td><span class="tag amber">Médio-Alto</span></td><td>Atualize até ficar dourado (UR) antes de despachar para multiplicar baús de moedas.</td></tr>
+                <tr><td><strong>5. VS + Corrida Armamentista</strong></td><td><span class="tag">Constante</span></td><td>Sincronizar os dois eventos (Double Dip) gera dezenas de baús de ouro diariamente.</td></tr>
+                <tr><td><strong>6. Coleta Noturna + Minas</strong></td><td><span class="tag info">Passivo</span></td><td>Mande todos os esquadrões para <strong>Minas de Ouro</strong> antes de dormir e aloque sobreviventes mineradores na base.</td></tr>
+              </tbody>
+            </table>
+          `,
+          vip_title: 'Diamantes & VIP (7d → 30d)',
+          vip_intro_alert: '<strong>VIP grátis permanente:</strong> em aliança ativa o jogo devolve mais diamantes por semana do que o custo do VIP. Use <strong>7 dias (3.000)</strong> como ponte inicial e depois renove sempre de <strong>30 em 30 dias (10.000)</strong>.',
+          vip_table: `
+            <table>
+              <thead><tr><th>Plano VIP</th><th>Custo</th><th>Por Dia</th><th>Recomendação</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1 Dia</strong></td><td class="mono">500</td><td class="mono text-danger">500/dia</td><td>Evite. Apenas emergência extrema.</td></tr>
+                <tr><td><strong>7 Dias (Ponte)</strong></td><td class="mono">3.000</td><td class="mono text-amber">428/dia</td><td>Ative no início (seu saldo: <strong class="mono" id="vipCurDiamonds">3.000</strong>) para ligar buffs e farmar 10.000+ na própria semana.</td></tr>
+                <tr><td><strong>30 Dias (Fixo)</strong></td><td class="mono">10.000</td><td class="mono text-ok">333/dia</td><td><strong>Padrão definitivo (~22% mais barato).</strong> Os dias restantes somam, nada se perde.</td></tr>
+              </tbody>
+            </table>
+          `,
+          vip_cards: `
+            <div class="box"><h3>Ciclo 7d → 30d</h3><ol><li>Ative <strong>VIP 7 dias (3.000)</strong> em uma aliança ativa.</li><li>Farme diamantes na <strong>Corrida Armamentista (18 emblemas)</strong>, presentes da aliança, VS e Arena.</li><li>Antes de vencer, compre <strong>30 dias (10.000)</strong> e trate 10.000 como seu saldo zero.</li></ol></div>
+            <div class="box"><h3>Onde Gastar (e Proibidos)</h3><ol><li><strong>VIP 30d (10.000)</strong> → prioridade absoluta.</li><li><strong>Loja VIP Semanal:</strong> Estamina, Fragmentos UR e Aceleradores 8h/3h.</li><li><strong>Escudo 24h (Sábado)</strong> e <strong>2º Construtor (500 por 2h)</strong> em obras longas.</li></ol><p class="text-danger" style="margin:0; font-size:0.82rem;"><strong>Proibido:</strong> finalizar timer na barrinha, comprar recurso comum ou curar tropas com diamantes.</p></div>
+          `,
+          inv_title: 'Cristais & Inventário',
+          inv_cards: `
+            <div class="box"><h3>Baús de Recursos</h3><ul><li>Mantenha fechados no inventário (<strong>100% imunes a saque</strong>).</li><li>Baús percentuais escalam com o nível da Sede — segure o máximo possível.</li><li><strong>Seletores:</strong> escolha <strong>100% Ouro</strong> sempre.</li></ul></div>
+            <div class="box"><h3>Cristais &amp; Equipamentos</h3><ul><li>Não desperdice Minério de Melhoria em itens verdes/azuis.</li><li>Guarde Cerâmica e Projetos para <strong>Equipamentos UR</strong> (HQ 15+).</li><li>Ordem UR: 1º <strong>Canhão</strong> nos DPS → 2º <strong>Radar</strong> e <strong>Armadura</strong> na frente.</li></ul></div>
+            <div class="box"><h3>Drone &amp; Estamina</h3><ul><li>Dados de Combate/Chips: <strong>Segunda (VS)</strong> ou <em>Impulso de Drone</em>.</li><li>Componentes de Drone: abra apenas na <strong>Quarta (VS)</strong>.</li><li>Recargas de Estamina: guarde para <strong>Invasão Zumbi</strong>.</li></ul></div>
+            <div class="box"><h3>Aceleradores &amp; Medalhas</h3><ul><li>Aceleradores: Terça (Obra), Quarta (Pesquisa), Sexta (Tropas).</li><li>Medalhas de Valor: 100% em <strong>Duelo VS</strong> às Quartas.</li><li>XP, Fragmentos e Tickets: tudo na <strong>Quinta (Heróis)</strong>.</li></ul></div>
+          `,
+          ev_title: 'Duelo VS & Corrida Armamentista',
+          ev_double_dip: '<strong>Pontuação Dupla (Double Dip):</strong> deixe prédios prontos <strong>embrulhados</strong> e espere o bloco de 4h da <strong>Corrida Armamentista</strong> coincidir com o tema do dia do <strong>VS</strong> — a mesma ação pontua nos dois eventos.',
+          ev_arms_cards: `
+            <div class="box"><h3>1. Construção</h3><p>Desembrulhar obras + aceleradores de construção. Combo: <strong>Terça</strong>.</p></div>
+            <div class="box"><h3>2. Pesquisa</h3><p>Concluir pesquisas + aceleradores de pesquisa. Combo: <strong>Quarta</strong>.</p></div>
