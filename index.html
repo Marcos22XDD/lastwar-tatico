@@ -59,43 +59,6 @@
     .icon { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
     .icon-sm { width: 13px; height: 13px; }
 
-    /* Faixa compacta de fluxo na tela inicial (4 prints -> IA -> JSON) */
-    .flow-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .flow-step {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 9px 11px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .flow-step b {
-      display: block;
-      color: var(--text);
-      font-size: 0.8rem;
-      margin-bottom: 2px;
-    }
-
-    .flow-step span.f-num {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-right: 4px;
-    }
-
-    @media (max-width: 820px) {
-      .flow-strip { grid-template-columns: repeat(2, 1fr); }
-    }
-
     /* Aviso discreto para navegadores internos (WhatsApp/Discord) */
     .webview-bar {
       display: none;
@@ -879,6 +842,7 @@
         <button class="active" data-tab="base" type="button" data-i18n="tab_base">Base</button>
         <button data-tab="esquadroes" type="button" data-i18n="tab_squads">Esquadrões</button>
         <button data-tab="pesquisas" type="button" data-i18n="tab_tech">Pesquisas</button>
+        <button data-tab="drone_forja" type="button" data-i18n="tab_drone_forge">Drone &amp; Forja</button>
         <button data-tab="recursos" type="button" data-i18n="tab_res_vip">Recursos &amp; VIP</button>
         <button data-tab="eventos" type="button" data-i18n="tab_events">Eventos</button>
         <button data-tab="rotina" type="button" data-i18n="tab_routine">Rotina</button>
@@ -937,8 +901,6 @@
         </div>
       </div>
 
-      <div class="flow-strip" id="homeFlowStrip" data-i18n-html="home_flow_strip"></div>
-
       <div class="note-strip danger">
         <strong data-i18n="base_alerts_title">Pontos de Atenção Agora:</strong>
         <ol id="dynamicAlerts" style="margin-top:6px; margin-bottom:0;"></ol>
@@ -984,6 +946,25 @@
       <div class="note-strip" data-i18n-html="tech_rule_alert"></div>
       <div id="dynamicTechList"></div>
       <div class="box" data-i18n-html="tech_roadmap_card"></div>
+    </section>
+
+    <!-- ABA DRONE & FORJA -->
+    <section id="drone_forja" class="panel">
+      <div class="sec-head">
+        <h2 data-i18n="df_title">Drone &amp; Forja de Equipamentos</h2>
+      </div>
+
+      <div class="sec-head">
+        <h2 data-i18n="forge_title">Forja de Equipamentos (O que fazer)</h2>
+      </div>
+      <div class="note-strip" data-i18n-html="forge_alert"></div>
+      <div class="grid-2" data-i18n-html="forge_cards"></div>
+
+      <div class="sec-head" style="margin-top:18px;">
+        <h2 data-i18n="drone_title">Drone Tático (O que fazer)</h2>
+      </div>
+      <div class="note-strip ok" data-i18n-html="drone_alert"></div>
+      <div class="grid-2" data-i18n-html="drone_cards"></div>
     </section>
 
     <!-- ABA 4: RECURSOS & VIP -->
@@ -1210,7 +1191,7 @@
       const CREATOR_CONFIG = {
         pixKey: 'bbd498d8-721d-47f2-835e-bbc79b384a1e',
         pixName: 'Andejo Dev',
-        kofiUrl: 'https://ko-fi.com/andejodev',
+        kofiUrl: 'https://ko-fi.com/andejo',
         web3FormsAccessKey: 'db8ebf75-f81b-436b-9bf4-b4fe83161fe3'
       };
 
@@ -1234,7 +1215,7 @@
       const VS_SCHEDULE = {
         pt: [
           { day: 'Domingo', theme: 'Dia de Preparação', doNow: 'Acumule tarefas de Radar (sem coletar) e mande tropas coletarem para voltarem após o reset de Segunda.', saveNext: 'Guarde Estamina e Dados de Drone para Segunda.' },
-          { day: 'Segunda', theme: 'Treinamento de Radar', doNow: 'Coleta de tarefas de Radar, Estamina, Dados de Combate/Chips do Drone e finalização de coletas.', saveNext: 'Construa prédios mas NÃO abra as caixas de presente (Terça).' },
+          { day: 'Segunda', theme: 'Treinamento de Radar', doNow: 'Coleta de tarefas de Radar, Estamina, Dados de Combate/Chips do Drone e finalização de coletas.', saveNext: 'Deixe prédios prontos embrulhados (não toque na caixa de presente até Terça).' },
           { day: 'Terça', theme: 'Expansão da Base', doNow: 'Desembrulhe prédios prontos, aceleradores de construção, sobreviventes, Caminhões UR e Tarefas UR.', saveNext: 'Acumule Radar (sem coletar) para Quarta.' },
           { day: 'Quarta', theme: 'Era da Ciência', doNow: 'Conclua pesquisas, aceleradores de pesquisa, Medalhas de Valor (Duelo VS) e Baús de Componentes de Drone.', saveNext: 'Segure XP de Herói, fragmentos e tickets para Quinta.' },
           { day: 'Quinta', theme: 'Treinar Heróis', doNow: 'Gaste todo XP de Herói, fragmentos UR/SSR, medalhas de habilidade e tickets lendários.', saveNext: 'Engatilhe obras/pesquisas e acumule Radar para Sexta.' },
@@ -1254,17 +1235,54 @@
 
       const I18N = {
         pt: {
-          home_flow_strip: `
-            <div class="flow-step"><b><span class="f-num">01</span>Tire 4 prints</b>Base, evoluir HQ, heróis e tecnologia.</div>
-            <div class="flow-step"><b><span class="f-num">02</span>Copie o prompt</b>Clique em <strong>Atualizar</strong> e copie o prompt mestre.</div>
-            <div class="flow-step"><b><span class="f-num">03</span>Envie na IA grátis</b>Cole prints + prompt no Gemini ou ChatGPT.</div>
-            <div class="flow-step"><b><span class="f-num">04</span>Cole o JSON aqui</b>Aplique no modal para atualizar base e histórico.</div>
-          `,
           webview_warn: 'Você abriu este link dentro de um app (WhatsApp/Discord). Para não perder seus dados salvos, toque no menu e escolha "Abrir no Chrome/Safari".',
           hdr_power: 'Poder', hdr_gold: 'Ouro', hdr_diam: 'Diamantes', hdr_diam_short: 'Diam.', hdr_sq1: 'Esq.1', hdr_update: 'Atualizar',
-          tab_base: 'Base', tab_squads: 'Esquadrões', tab_tech: 'Pesquisas', tab_res_vip: 'Recursos & VIP', tab_events: 'Eventos', tab_routine: 'Rotina', tab_videos: 'Vídeos',
-          welcome_text: '<strong>Perfil de exemplo ativo.</strong> Clique em <strong>Configurar Base</strong> para importar 4 prints via Gemini/ChatGPT grátis e salvar os números da sua conta neste aparelho.',
-          welcome_cta: 'Configurar Base', welcome_close: 'Fechar',
+          tab_base: 'Base', tab_squads: 'Esquadrões', tab_tech: 'Pesquisas', tab_res_vip: 'Recursos & VIP',
+          tab_drone_forge: 'Drone & Forja',
+          df_title: 'Drone & Forja de Equipamentos',
+          forge_title: 'Forja de Equipamentos (O que fazer)',
+          forge_alert: '<strong>Regra da Fábrica de Equipamentos:</strong> no início, priorize os equipamentos dourados <strong>M5</strong> (use itens <strong>M4</strong> temporariamente enquanto fabrica os <strong>M5</strong>) e foque primeiro no seu <strong>Esquadrão 1 (Tanques)</strong>.',
+          forge_cards: `
+            <div class="box">
+              <h3>Passo a passo na Fábrica (O que fazer)</h3>
+              <ol>
+                <li><strong>Abra a Fábrica de Equipamentos</strong> na base e vá na aba <strong>Desmontar</strong>.</li>
+                <li><strong>Desmonte tudo que não for M5</strong> para liberar materiais base.</li>
+                <li><strong>Vá em Fundir</strong> e faça a fusão dos materiais até chegar na peça destacada/necessária.</li>
+                <li><strong>Vá em Forjar</strong> e escolha sempre <strong>M5</strong> (são necessárias <strong>750 peças</strong> para forjar uma arma/peça M5).</li>
+              </ol>
+            </div>
+            <div class="box">
+              <h3>Prioridade de Time &amp; Peças (O que fazer)</h3>
+              <ul>
+                <li><strong>Use M4 só enquanto fabrica M5:</strong> equipe peças M4 temporariamente, sem travar a produção dos <strong>M5</strong>.</li>
+                <li><strong>Esquadrão 1 primeiro:</strong> no começo do jogo, os <strong>Tanques</strong> costumam ser o time principal mais usado — dê prioridade a eles.</li>
+                <li><strong>Alinhe com as pesquisas VS:</strong> nas Quartas, dê preferência a <strong>Duelo de Alianças</strong> no Centro Tecnológico para destravar mais premiações.</li>
+              </ul>
+            </div>
+          `,
+          drone_title: 'Drone Tático (O que fazer)',
+          drone_alert: '<strong>Drone no início/mid-game:</strong> o Drone soma poder direto nos seus esquadrões e rende pontos em eventos — gerencie seus recursos de Drone com calma e guarde itens para os dias certos.',
+          drone_cards: `
+            <div class="box">
+              <h3>Componentes, Dados &amp; Chips (O que fazer)</h3>
+              <ul>
+                <li><strong>Dados de Combate e Chips:</strong> use na <strong>Segunda-feira (VS)</strong> ou no bloco <em>Impulso de Drone</em> da Corrida Armamentista.</li>
+                <li><strong>Baús de Componentes:</strong> guarde e abra apenas na <strong>Quarta-feira (Era da Ciência)</strong> para somar pontos no VS.</li>
+                <li><strong>Não gaste à toa fora de evento:</strong> segurar recursos de Drone garante baús extras no VS e na Corrida.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <h3>Estamina &amp; Evolução do Drone (O que fazer)</h3>
+              <ul>
+                <li><strong>Estamina:</strong> use em Zumbis, Elites do Mal e Tarefas de Radar alinhadas ao evento do dia, guardando recargas para <strong>Invasão Zumbi</strong>.</li>
+                <li><strong>Evolução constante:</strong> suba o Drone conforme ganhar recursos para reforçar o time ativo em PvE e PvP.</li>
+                <li><strong>Foco no VS:</strong> em dia de Duelo de Alianças, priorize as pesquisas de VS para liberar as premiações.</li>
+              </ul>
+            </div>
+          `, tab_events: 'Eventos', tab_routine: 'Rotina', tab_videos: 'Vídeos',
+          welcome_text: '<strong>Estes números são apenas um exemplo.</strong> Clique em <strong>Colocar Meus Dados</strong> para enviar os prints da sua conta no ChatGPT ou Gemini grátis e personalizar o painel só para você (salvo apenas no seu celular/PC).',
+          welcome_cta: 'Colocar Meus Dados', welcome_close: 'Fechar',
           live_prefix: 'VS HOJE', live_save_prefix: 'Guardar:',
           base_title: 'Visão da Base', demo_pill: 'Exemplo', updated_prefix: 'Atualizado',
           lbl_hq_power: 'Sede & Poder', lbl_gold_avail: 'Ouro', lbl_diam_vip: 'Diamantes & VIP', lbl_crit_tech: 'Tech Esquadrão 1',
@@ -1273,13 +1291,13 @@
           base_rush_title: 'Ordem de Construção (HQ Rush)',
           base_next_reqs_lbl: 'Próximos pré-requisitos:',
           base_rush_list: `
-            <li><strong>Sede primeiro:</strong> baús percentuais de ouro e teto de nível dos heróis escalam com o nível do HQ.</li>
-            <li><strong>1º Centro Tec. + 1 Quartel principal:</strong> acompanhe a Sede e destrave tiers-chave (12, 14, 17, 20, 24).</li>
-            <li><strong>Centro da Facção + Suporte da Aliança:</strong> mais força no Esq. 1 e mais ajudas reduzindo horas de graça.</li>
-            <li><strong>Pause o secundário:</strong> não maximize Armazéns, Comida e Ferro antes da Sede. Foque em <strong>Minas de Ouro</strong> e <strong>Bases de Treinamento</strong>.</li>
+            <li><strong>Sede primeiro:</strong> os baús de ouro do inventário dão mais moedas conforme o nível da sua Sede, além de liberar níveis maiores para os heróis.</li>
+            <li><strong>Centro Tecnológico + 1 Quartel:</strong> suba os dois junto com a Sede para liberar soldados mais fortes nos níveis 12, 14, 17, 20 e 24.</li>
+            <li><strong>Centro de Tanques/Aeronaves + Centro da Aliança:</strong> o Centro da sua tropa aumenta a força do Esquadrão 1, e o Centro da Aliança faz os colegas cortarem mais tempo das suas obras de graça.</li>
+            <li><strong>Não perca tempo no resto agora:</strong> pare de evoluir Armazéns, Fazendas e Minas de Ferro antes da Sede. Suba apenas <strong>Minas de Ouro</strong> e <strong>Bases de Treinamento</strong>.</li>
           `,
           sq_title: 'Formações & Esquadrões',
-          sq_faction_alert: '<strong>Bônus de Facção:</strong> <strong>5 iguais</strong> = +20% HP/ATK/DEF (4+1 = +15%; 3+2 = +10%). Vantagem: <strong>Tanque &gt; Míssil &gt; Aéreo &gt; Tanque</strong> (+20% dano).',
+          sq_faction_alert: '<strong>Como montar um time forte:</strong> usar <strong>5 heróis do mesmo tipo</strong> (ex.: 5 Tanques) dá <strong>+20% de Vida, Ataque e Defesa</strong> para todo o time (4+1 dá +15%; 3+2 dá +10%). Vantagem entre tipos: <strong>Tanque vence Míssil &gt; Míssil vence Aéreo &gt; Aéreo vence Tanque</strong> (+20% de dano).',
           sq_custom_title: 'Esquadrão 1 Recomendado (Sua Conta)',
           sq_main_cards: `
             <div class="box">
@@ -1303,7 +1321,7 @@
             <div class="box"><h3>Disciplina de XP</h3><ul><li><strong>100% do XP em apenas 5 heróis</strong> (Esq. 1) até o teto da Sede.</li><li>Não desperdice XP em SSRs secundários (Farhad, Richard, Gump, Maxwell, Sarah).</li><li>Fragmentos UR: priorize seu DPS principal (Kimberly/DVA) até 4★/5★.</li></ul></div>
           `,
           tech_title: 'Centro Tecnológico',
-          tech_rule_alert: '<strong>Regra de Ouro:</strong> laboratório rodando 24h, priorize <strong>Esquadrão 1</strong> (40%–60%), pegue só <strong>Ouro</strong> em <strong>Economia</strong>, use <strong>Medalhas de Valor</strong> em <strong>Duelo VS</strong> às Quartas e pause <strong>Herói</strong> até HQ 18–20.',
+          tech_rule_alert: '<strong>Onde gastar ouro nas pesquisas:</strong> nunca deixe o laboratório parado. Suba primeiro <strong>Esquadrão 1</strong> até 40%–60%; em <strong>Economia</strong>, pesquise só o que aumenta <strong>Ouro</strong>; às Quartas, gaste <strong>Medalhas de Valor</strong> em <strong>Duelo de Alianças (VS)</strong>; e deixe a árvore <strong>Herói</strong> parada até sua Sede chegar no nível 18–20.',
           tech_roadmap_card: `
             <h3>Ordem Prática (Início → Mid-Game)</h3>
             <ol>
@@ -1351,7 +1369,7 @@
             <div class="box"><h3>Aceleradores &amp; Medalhas</h3><ul><li>Aceleradores: Terça (Obra), Quarta (Pesquisa), Sexta (Tropas).</li><li>Medalhas de Valor: 100% em <strong>Duelo VS</strong> às Quartas.</li><li>XP, Fragmentos e Tickets: tudo na <strong>Quinta (Heróis)</strong>.</li></ul></div>
           `,
           ev_title: 'Duelo VS & Corrida Armamentista',
-          ev_double_dip: '<strong>Pontuação Dupla (Double Dip):</strong> deixe prédios prontos <strong>embrulhados</strong> e espere o bloco de 4h da <strong>Corrida Armamentista</strong> coincidir com o tema do dia do <strong>VS</strong> — a mesma ação pontua nos dois eventos.',
+          ev_double_dip: '<strong>Como ganhar prêmios em dobro:</strong> quando uma obra terminar, <strong>não clique na caixa de presente</strong> em cima do prédio. Espere o horário da <strong>Corrida Armamentista</strong> pedir construção no mesmo dia do <strong>Duelo VS</strong> (Terça) — assim você ganha todos os baús dos dois eventos de uma vez.',
           ev_arms_cards: `
             <div class="box"><h3>1. Construção</h3><p>Desembrulhar obras + aceleradores de construção. Combo: <strong>Terça</strong>.</p></div>
             <div class="box"><h3>2. Pesquisa</h3><p>Concluir pesquisas + aceleradores de pesquisa. Combo: <strong>Quarta</strong>.</p></div>
@@ -1363,16 +1381,16 @@
           vid_title: 'Guias em Vídeo',
           vid_sub: 'No celular, toque em <strong>YouTube</strong> para abrir direto no app. No PC você também pode carregar o player embutido.',
           btn_player: 'Player Aqui',
-          footer_note: 'Last War Tactical Ops (v5.2) · Por <strong>Andejo Dev</strong> · Projeto independente sem vínculo com FirstFun · Dados salvos apenas no seu aparelho.',
+          footer_note: 'Last War Tactical Ops (v5.6) · Por <strong>Andejo Dev</strong> · Projeto independente sem vínculo com FirstFun · Dados salvos apenas no seu aparelho.',
           btn_support_footer: 'Apoio & Feedback',
           sync_title: 'Atualizar Base, Sync & Histórico',
-          stab_json: '4 Prints + JSON', stab_manual: 'Edição Manual', stab_history: 'Histórico & Backup',
-          upd_intro_short: 'Tire os <strong>4 prints</strong>, copie o <strong>Prompt Mestre</strong>, cole em qualquer IA grátis (<strong>Gemini, ChatGPT, Claude</strong>) e cole abaixo o JSON retornado:',
+          stab_json: 'Prints + JSON', stab_manual: 'Edição Manual', stab_history: 'Histórico & Backup',
+          upd_intro_short: '<strong>Passo a passo (1 minuto):</strong> 1) Tire os prints abaixo no jogo. 2) Clique em <strong>Copiar Prompt Mestre</strong>. 3) Abra o <strong>Gemini ou ChatGPT grátis</strong>, anexe os prints <strong>junto com o texto colado na mesma 1ª mensagem</strong> e envie. 4) Copie o código JSON da resposta e cole na caixa abaixo:',
           upd_steps: `
-            <div class="step-box"><span class="step-k">01</span><strong>Base:</strong> topo com HQ, Poder, Recursos e Diamantes.</div>
-            <div class="step-box"><span class="step-k">02</span><strong>Evoluir HQ:</strong> os 2 prédios pré-requisitos.</div>
-            <div class="step-box"><span class="step-k">03</span><strong>Heróis:</strong> topo da lista (Esq. 1, níveis, estrelas).</div>
-            <div class="step-box"><span class="step-k">04</span><strong>Tech:</strong> % de cada árvore de pesquisa.</div>
+            <div class="step-box"><span class="step-k">01</span><strong>Tela Inicial da Base:</strong> print mostrando a barra do topo (nível da Sede, Poder, Comida, Ferro, Ouro e Diamantes).</div>
+            <div class="step-box"><span class="step-k">02</span><strong>Evoluir Sede:</strong> toque na Sede → <em>Evoluir</em> e tire print dos 2 prédios exigidos para o próximo nível.</div>
+            <div class="step-box"><span class="step-k">03</span><strong>Aba Heróis (canto inf. esq.):</strong> print do topo mostrando seu Esquadrão 1, níveis e estrelas (tire um 2º print rolando para baixo se tiver muitos heróis).</div>
+            <div class="step-box"><span class="step-k">04</span><strong>Centro Tecnológico:</strong> print da tela das pesquisas mostrando a % de cada árvore.</div>
           `,
           btn_copy_prompt: 'Copiar Prompt Mestre', btn_copy_state: 'Copiar Estado (PC ↔ Celular)',
           btn_apply_json: 'Aplicar JSON', btn_reset_state: 'Resetar',
@@ -1397,7 +1415,7 @@
           sup_kofi_title: 'Ko-fi (Internacional)', sup_kofi_btn: 'Apoiar no Ko-fi',
           sup_share_title: 'Apoio Gratuito', sup_share_desc: 'Compartilhe o link na sua aliança, Discord ou WhatsApp.', sup_share_btn: 'Copiar Link do Hub',
           food_label: 'Comida', iron_label: 'Ferro',
-          toast_prompt: 'Prompt Mestre copiado! Cole no Gemini/ChatGPT com seus 4 prints.',
+          toast_prompt: 'Prompt Mestre copiado! Anexe os prints e cole o prompt juntos na 1ª mensagem.',
           toast_state: 'Estado copiado! Cole no outro aparelho e aplique.',
           toast_backup: 'Arquivo .json exportado.',
           toast_applied: 'Base atualizada com sucesso.',
@@ -1415,17 +1433,54 @@
           toast_json_err: 'JSON inválido. Copie apenas o bloco { ... } gerado pela IA.'
         },
         en: {
-          home_flow_strip: `
-            <div class="flow-step"><b><span class="f-num">01</span>Take 4 shots</b>Base, HQ reqs, hero list, and tech trees.</div>
-            <div class="flow-step"><b><span class="f-num">02</span>Copy prompt</b>Tap <strong>Update</strong> and copy the master prompt.</div>
-            <div class="flow-step"><b><span class="f-num">03</span>Ask free AI</b>Paste shots + prompt into Gemini or ChatGPT.</div>
-            <div class="flow-step"><b><span class="f-num">04</span>Paste JSON here</b>Apply in the modal to update base &amp; history.</div>
-          `,
           webview_warn: 'Opened inside an in-app browser (WhatsApp/Discord). To keep your saved data, tap the menu and choose "Open in Chrome/Safari".',
           hdr_power: 'Power', hdr_gold: 'Gold', hdr_diam: 'Diamonds', hdr_diam_short: 'Diam.', hdr_sq1: 'Sq.1', hdr_update: 'Update',
-          tab_base: 'Base', tab_squads: 'Squads', tab_tech: 'Research', tab_res_vip: 'Gold & VIP', tab_events: 'Events', tab_routine: 'Routine', tab_videos: 'Videos',
-          welcome_text: '<strong>Sample profile active.</strong> Click <strong>Setup Base</strong> to import 4 screenshots via free Gemini/ChatGPT and save your own stats locally on this device.',
-          welcome_cta: 'Setup Base', welcome_close: 'Dismiss',
+          tab_base: 'Base', tab_squads: 'Squads', tab_tech: 'Research', tab_res_vip: 'Gold & VIP',
+          tab_drone_forge: 'Drone & Forge',
+          df_title: 'Drone & Gear Forge',
+          forge_title: 'Gear Forge (What to do)',
+          forge_alert: '<strong>Gear Factory Rule:</strong> early on, prioritize <strong>M5</strong> gold gear (use <strong>M4</strong> gear temporarily while crafting <strong>M5</strong>) and focus on your <strong>Squad 1 (Tanks)</strong>.',
+          forge_cards: `
+            <div class="box">
+              <h3>Factory Step-by-Step (What to do)</h3>
+              <ol>
+                <li><strong>Open the Gear Factory</strong> in your base and go to <strong>Dismantle</strong>.</li>
+                <li><strong>Dismantle non-M5 gear</strong> to recover base materials.</li>
+                <li><strong>Go to Merge/Fuse</strong> and fuse materials up to the highlighted piece.</li>
+                <li><strong>Go to Forge</strong> and pick <strong>M5</strong> (it takes <strong>750 pieces</strong> to forge an M5 piece/weapon).</li>
+              </ol>
+            </div>
+            <div class="box">
+              <h3>Squad &amp; Gear Priority (What to do)</h3>
+              <ul>
+                <li><strong>Use M4 only while crafting M5:</strong> equip M4 temporarily without slowing down your <strong>M5</strong> progress.</li>
+                <li><strong>Squad 1 first:</strong> early in the game, <strong>Tanks</strong> are typically the core squad — invest in them first.</li>
+                <li><strong>Pair with VS research:</strong> on Wednesdays, prioritize <strong>Alliance Duel</strong> in Tech to unlock reward tiers.</li>
+              </ul>
+            </div>
+          `,
+          drone_title: 'Tactical Drone (What to do)',
+          drone_alert: '<strong>Drone early/mid-game:</strong> your Drone adds direct squad power and steady event points — manage Drone items intentionally and save chests for scoring days.',
+          drone_cards: `
+            <div class="box">
+              <h3>Components, Data &amp; Chips (What to do)</h3>
+              <ul>
+                <li><strong>Battle Data &amp; Chips:</strong> spend on <strong>Monday (VS)</strong> or during the <em>Drone Boost</em> Arms Race window.</li>
+                <li><strong>Component Chests:</strong> save and open on <strong>Wednesday (Age of Science)</strong> for VS points.</li>
+                <li><strong>Avoid random spending:</strong> holding Drone items helps unlock extra VS and Arms Race chests.</li>
+              </ul>
+            </div>
+            <div class="box">
+              <h3>Stamina &amp; Drone Runs (What to do)</h3>
+              <ul>
+                <li><strong>Stamina:</strong> run Zombies, Doom Elites, and Radar tasks on event days, saving refills for <strong>Zombie Invasion</strong>.</li>
+                <li><strong>Upgrade Drone steadily:</strong> advance your Drone as resources come in to boost your active squad in PvE and PvP.</li>
+                <li><strong>VS priority:</strong> on Alliance Duel days, prioritize VS research to unlock reward milestones.</li>
+              </ul>
+            </div>
+          `, tab_events: 'Events', tab_routine: 'Routine', tab_videos: 'Videos',
+          welcome_text: '<strong>These numbers are just a sample.</strong> Click <strong>Load My Base</strong> to drop your game screenshots into free ChatGPT or Gemini and customize this hub for your account (saved locally on your device).',
+          welcome_cta: 'Load My Base', welcome_close: 'Dismiss',
           live_prefix: 'VS TODAY', live_save_prefix: 'Save:',
           base_title: 'Base Overview', demo_pill: 'Sample', updated_prefix: 'Updated',
           lbl_hq_power: 'HQ & Power', lbl_gold_avail: 'Gold', lbl_diam_vip: 'Diamonds & VIP', lbl_crit_tech: 'Squad 1 Tech',
@@ -1434,13 +1489,13 @@
           base_rush_title: 'Build Order (HQ Rush)',
           base_next_reqs_lbl: 'Next prerequisites:',
           base_rush_list: `
-            <li><strong>HQ first:</strong> level-tied Gold chests and hero level caps scale directly with your HQ level.</li>
-            <li><strong>Tech Center #1 + Main Barracks:</strong> keep pace with HQ and hit troop-tier milestones (12, 14, 17, 20, 24).</li>
-            <li><strong>Main Faction Center + Alliance Center:</strong> boosts Squad 1 directly and adds ally helps to cut timers.</li>
-            <li><strong>Skip filler early:</strong> don’t max Warehouses, Food, or Iron before HQ. Prioritize <strong>Gold Mines</strong> and <strong>Training Bases</strong>.</li>
+            <li><strong>HQ first:</strong> level-tied Gold chests in your bag pay out more coins as your HQ grows, and your heroes unlock higher max levels.</li>
+            <li><strong>Tech Center + 1 Main Barracks:</strong> keep both matched with your HQ to unlock stronger troop tiers at levels 12, 14, 17, 20, and 24.</li>
+            <li><strong>Tank/Aircraft Center + Alliance Center:</strong> your troop building boosts Squad 1 power directly, while the Alliance Center lets teammates shave extra hours off your timers for free.</li>
+            <li><strong>Ignore filler buildings for now:</strong> stop maxing Warehouses, Farmlands, and Iron Mines ahead of HQ. Focus only on <strong>Gold Mines</strong> and <strong>Training Bases</strong>.</li>
           `,
           sq_title: 'Squads & Formations',
-          sq_faction_alert: '<strong>Faction Bonus:</strong> <strong>5 same type</strong> = +20% HP/ATK/DEF (4+1 = +15%; 3+2 = +10%). Counter triangle: <strong>Tank &gt; Missile &gt; Air &gt; Tank</strong> (+20% dmg).',
+          sq_faction_alert: '<strong>How to build a strong squad:</strong> using <strong>5 heroes of the same type</strong> (e.g., 5 Tanks) grants <strong>+20% HP, Attack &amp; Defense</strong> to the whole squad (4+1 gives +15%; 3+2 gives +10%). Type advantage: <strong>Tank beats Missile &gt; Missile beats Air &gt; Air beats Tank</strong> (+20% damage).',
           sq_custom_title: 'Recommended Squad 1 (Your Roster)',
           sq_main_cards: `
             <div class="box">
@@ -1464,7 +1519,7 @@
             <div class="box"><h3>XP Discipline</h3><ul><li><strong>100% Hero XP into 5 heroes only</strong> (Sq. 1) until HQ cap.</li><li>Never waste XP on filler SSRs (Farhad, Richard, Gump, Maxwell, Sarah).</li><li>Universal UR Shards: push your main carry (Kimberly/DVA) to 4★/5★ first.</li></ul></div>
           `,
           tech_title: 'Tech Center',
-          tech_rule_alert: '<strong>Golden Rule:</strong> lab running 24/7, rush <strong>Squad 1</strong> (40%–60%), take only <strong>Gold</strong> in <strong>Economy</strong>, pour <strong>Valor Badges</strong> into <strong>Alliance Duel (VS)</strong> on Wednesdays, and pause <strong>Hero</strong> until HQ 18–20.',
+          tech_rule_alert: '<strong>Where to spend Gold on research:</strong> never leave your lab idle. Push <strong>Squad 1</strong> to 40%–60% first; in <strong>Economy</strong>, research only <strong>Gold</strong> nodes; on Wednesdays, spend <strong>Valor Badges</strong> in <strong>Alliance Duel (VS)</strong>; and pause the <strong>Hero</strong> tree until HQ 18–20.',
           tech_roadmap_card: `
             <h3>Practical Order (Early → Mid-Game)</h3>
             <ol>
@@ -1512,7 +1567,7 @@
             <div class="box"><h3>Speedups &amp; Badges</h3><ul><li>Speedups: Tue (Build), Wed (Research), Fri (Troops).</li><li>Valor Badges: 100% into <strong>VS Tech</strong> on Wednesdays.</li><li>Hero XP, Shards &amp; Tickets: all on <strong>Thursday (Heroes)</strong>.</li></ul></div>
           `,
           ev_title: 'Alliance Duel (VS) & Arms Race',
-          ev_double_dip: '<strong>Double-Dip Rule:</strong> leave finished buildings <strong>wrapped</strong> and wait for the 4h <strong>Arms Race</strong> block to match the daily <strong>VS</strong> theme — one action scores in both events.',
+          ev_double_dip: '<strong>How to score double rewards:</strong> when a building finishes upgrading, <strong>do not tap its gift box</strong>. Wait for the 4-hour <strong>Arms Race</strong> window to match the daily <strong>VS Duel</strong> theme (Tuesday) — one action unlocks chests in both events at once.',
           ev_arms_cards: `
             <div class="box"><h3>1. City Building</h3><p>Unwrap buildings + construction speedups. Combo: <strong>Tuesday</strong>.</p></div>
             <div class="box"><h3>2. Tech Research</h3><p>Complete research + research speedups. Combo: <strong>Wednesday</strong>.</p></div>
@@ -1524,16 +1579,16 @@
           vid_title: 'Video Guides',
           vid_sub: 'On mobile, tap <strong>YouTube</strong> to open in the app. On desktop you can also embed the player here.',
           btn_player: 'Embed',
-          footer_note: 'Last War Tactical Ops (v5.2) · By <strong>Andejo Dev</strong> · Independent fan tool, not affiliated with FirstFun · Data stored locally on your device.',
+          footer_note: 'Last War Tactical Ops (v5.6) · By <strong>Andejo Dev</strong> · Independent fan tool, not affiliated with FirstFun · Data stored locally on your device.',
           btn_support_footer: 'Support & Feedback',
           sync_title: 'Update Base, Sync & History',
-          stab_json: '4 Screenshots + JSON', stab_manual: 'Manual Edit', stab_history: 'History & Backup',
-          upd_intro_short: 'Take the <strong>4 screenshots</strong>, copy the <strong>Master Prompt</strong>, paste into any free AI (<strong>Gemini, ChatGPT, Claude</strong>), then paste the returned JSON below:',
+          stab_json: 'Screenshots + JSON', stab_manual: 'Manual Edit', stab_history: 'History & Backup',
+          upd_intro_short: '<strong>Step-by-step (1 minute):</strong> 1) Take the screenshots below in-game. 2) Click <strong>Copy Master Prompt</strong>. 3) Open free <strong>Gemini or ChatGPT</strong>, attach all screenshots <strong>together with the pasted prompt in your very 1st message</strong>, and send. 4) Copy the JSON code from the reply and paste it below:',
           upd_steps: `
-            <div class="step-box"><span class="step-k">01</span><strong>Base:</strong> top bar with HQ, Power, RSS &amp; Diamonds.</div>
-            <div class="step-box"><span class="step-k">02</span><strong>HQ Upgrade:</strong> the 2 prerequisite buildings.</div>
-            <div class="step-box"><span class="step-k">03</span><strong>Heroes:</strong> top of roster (Sq. 1, levels, stars).</div>
-            <div class="step-box"><span class="step-k">04</span><strong>Tech:</strong> % of each research tree.</div>
+            <div class="step-box"><span class="step-k">01</span><strong>Base Screen:</strong> screenshot showing the top bar (HQ level, Power, Food, Iron, Gold, and Diamonds).</div>
+            <div class="step-box"><span class="step-k">02</span><strong>HQ Upgrade:</strong> tap your HQ → <em>Upgrade</em> and capture the 2 prerequisite buildings.</div>
+            <div class="step-box"><span class="step-k">03</span><strong>Heroes Tab (bottom-left):</strong> screenshot of the top roster showing Squad 1, levels, and stars (take a 2nd scrolled shot if you own many heroes).</div>
+            <div class="step-box"><span class="step-k">04</span><strong>Tech Center:</strong> screenshot of the research screen showing each tree’s percentage.</div>
           `,
           btn_copy_prompt: 'Copy Master Prompt', btn_copy_state: 'Copy State (PC ↔ Mobile)',
           btn_apply_json: 'Apply JSON', btn_reset_state: 'Reset',
@@ -1558,7 +1613,7 @@
           sup_kofi_title: 'Ko-fi (International)', sup_kofi_btn: 'Support on Ko-fi',
           sup_share_title: 'Free Support', sup_share_desc: 'Share this hub in your alliance chat, Discord, or Reddit.', sup_share_btn: 'Copy Hub Link',
           food_label: 'Food', iron_label: 'Iron',
-          toast_prompt: 'Master Prompt copied! Paste into Gemini/ChatGPT with your 4 screenshots.',
+          toast_prompt: 'Master Prompt copied! Attach your screenshots and paste the prompt together in your 1st message.',
           toast_state: 'State copied! Paste on your other device and apply.',
           toast_backup: '.json backup exported.',
           toast_applied: 'Base updated successfully.',
@@ -1708,6 +1763,13 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
 
+      function getNowIsoDateTime() {
+        const d = new Date();
+        const datePart = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const timePart = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        return `${datePart} ${timePart}`;
+      }
+
       function formatPowerShort(num) {
         const n = Number(num) || 0;
         const sep = currentLang === 'pt' ? ',' : '.';
@@ -1720,9 +1782,11 @@
       function formatInt(num) { return (Number(num) || 0).toLocaleString(currentLang === 'pt' ? 'pt-BR' : 'en-US'); }
 
       function formatDateDisplay(iso) {
-        if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return escapeHtml(iso || '');
-        const p = iso.split('-');
-        return currentLang === 'pt' ? `${p[2]}/${p[1]}/${p[0]}` : `${p[0]}-${p[1]}-${p[2]}`;
+        if (typeof iso !== 'string') return '';
+        const m = iso.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}:\d{2}))?/);
+        if (!m) return escapeHtml(iso);
+        const dateStr = currentLang === 'pt' ? `${m[3]}/${m[2]}/${m[1]}` : `${m[1]}-${m[2]}-${m[3]}`;
+        return m[4] ? `${dateStr} · ${m[4]}` : dateStr;
       }
 
       function computeVipNote(diamonds) {
@@ -1833,7 +1897,9 @@
         const entry = { date: state.updatedAt, hq: state.base.hq, power: state.base.power, gold: state.resources.gold, diamonds: state.base.diamonds, squad1Tech: state.tech.squad1 };
         const hist = (state.history || []).slice();
         const last = hist[hist.length - 1];
-        if (last && last.date === entry.date) hist[hist.length - 1] = entry;
+        const entryDay = String(entry.date).slice(0, 10);
+        const lastDay = last ? String(last.date).slice(0, 10) : '';
+        if (last && lastDay === entryDay) hist[hist.length - 1] = entry;
         else hist.push(entry);
         state.history = hist.slice(-24);
       }
@@ -2192,10 +2258,11 @@
 
         if (currentLang === 'en') {
           return [
-            'Act as a Last War: Survival strategist. I am attaching up to 4 screenshots: (1) Base, (2) HQ Upgrade Reqs, (3) Hero Roster, (4) Tech Center.',
-            'Rules: HQ Rush (2 reqs only); focus XP on 5 heroes (+20% same-faction bonus); Monica in PvE (+25% Gold), bench in PvP/Bosses; rush Squad 1 tech (40%-60%), Gold-only in Economy, VS Tech on Wednesdays, pause Hero tree before HQ 18-20; VIP 7d (3000) -> 30d (10000).',
+            'Act as a Last War: Survival strategist.',
+            'MANDATORY CHECK BEFORE ANALYZING: Verify if I attached my game screenshots in this message. If NO screenshots were attached (or if key screens are missing), DO NOT generate any JSON and DO NOT invent numbers — stop immediately and reply ONLY asking me to send the 4 to 5 screenshots in the next message: (1) Base top bar (HQ, Power, Food, Iron, Gold, Diamonds), (2) HQ Upgrade prerequisites (the 2 required buildings), (3) Heroes tab (1 or 2 screenshots if scrolled to show all unlocked heroes, levels, stars & Squad 1 tags), and (4) Tech Center percentages.',
+            'When the screenshots ARE attached, analyze my account using these rules: HQ Rush (2 reqs only); focus XP on 5 heroes (+20% same-faction bonus); Monica in PvE (+25% Gold), bench in PvP/Bosses; rush Squad 1 tech (40%-60%), Gold-only in Economy, VS Tech on Wednesdays, pause Hero tree before HQ 18-20; VIP 7d (3000) -> 30d (10000).',
             `Previous snapshot: ${prev}`,
-            'Reply with: (1) a 4-line summary and (2) ONLY ONE valid JSON block reading the REAL numbers from my screenshots (never invent numbers):',
+            'Reply with: (1) a 4-line summary and (2) ONLY ONE valid JSON block reading the REAL numbers from my screenshots:',
             '```json',
             `{ "updatedAt": "${getTodayIso()}", "profile": { "playerName": "${appState.profile.playerName}", "allianceTag": "${appState.profile.allianceTag}" }, "base": { "hq": 0, "power": 0, "diamonds": 0 }, "resources": { "food": "0M", "iron": "0M", "gold": "0K" }, "tech": { "squad1": 0, "development": 0, "economy": 0, "units": 0, "hero": 0, "allianceDuel": 0 }, "nextHqReqs": ["Req 1", "Req 2"], "customSquadNote": "Why this squad", "customSquad": [{ "slot": "Front", "hero": "Name", "rarity": "UR", "tip": "Role" }], "alerts": ["Alert 1", "Alert 2"], "weeklyFocus": ["Focus 1", "Focus 2"] }`,
             '```'
@@ -2203,10 +2270,11 @@
         }
 
         return [
-          'Atue como estrategista de Last War: Survival. Anexei até 4 prints: (1) Base, (2) Pré-requisitos da Sede, (3) Heróis, (4) Tecnologia.',
-          'Regras: HQ Rush (só os 2 pré-requisitos); focar XP em 5 heróis (+20% mesma facção); Monica no PvE (+25% Ouro), fora no PvP/Chefes; priorizar Tech Esquadrão 1 (40%-60%), só Ouro em Economia, Duelo VS às Quartas e pausar Herói antes do HQ 18-20; VIP 7d (3000) -> 30d (10000).',
+          'Atue como estrategista de Last War: Survival.',
+          'VERIFICAÇÃO OBRIGATÓRIA ANTES DE ANALISAR: Confira se eu anexei os prints do jogo nesta mensagem. Se NENHUM print foi enviado (ou se faltarem telas), NÃO gere nenhum JSON e NÃO invente números — pare imediatamente e responda APENAS pedindo para eu enviar os 4 a 5 prints agora: (1) Base (topo com Sede, Poder, Comida, Ferro, Ouro e Diamantes), (2) Evoluir Sede (os 2 pré-requisitos), (3) Aba Heróis (1 ou 2 prints rolando a lista para mostrar todos os heróis desbloqueados, níveis, estrelas e tags Esq. 1) e (4) Centro Tecnológico (% de cada árvore).',
+          'Quando os prints ESTIVEREM anexados, analise aplicando estas regras: HQ Rush (só os 2 pré-requisitos); focar XP em 5 heróis (+20% mesma facção); Monica no PvE (+25% Ouro), fora no PvP/Chefes; priorizar Tech Esquadrão 1 (40%-60%), só Ouro em Economia, Duelo VS às Quartas e pausar Herói antes do HQ 18-20; VIP 7d (3000) -> 30d (10000).',
           `Snapshot anterior: ${prev}`,
-          'Responda com: (1) resumo em 4 linhas e (2) OBRIGATORIAMENTE 1 bloco JSON válido lendo os números REAIS dos meus prints (nunca invente valores):',
+          'Responda com: (1) resumo em 4 linhas e (2) OBRIGATORIAMENTE 1 bloco JSON válido lendo os números REAIS dos meus prints:',
           '```json',
           `{ "updatedAt": "${getTodayIso()}", "profile": { "playerName": "${appState.profile.playerName}", "allianceTag": "${appState.profile.allianceTag}" }, "base": { "hq": 0, "power": 0, "diamonds": 0 }, "resources": { "food": "0M", "iron": "0M", "gold": "0K" }, "tech": { "squad1": 0, "development": 0, "economy": 0, "units": 0, "hero": 0, "allianceDuel": 0 }, "nextHqReqs": ["Prédio 1", "Prédio 2"], "customSquadNote": "Motivo do time", "customSquad": [{ "slot": "Frente", "hero": "Nome", "rarity": "UR", "tip": "Função" }], "alerts": ["Alerta 1", "Alerta 2"], "weeklyFocus": ["Foco 1", "Foco 2"] }`,
           '```'
@@ -2302,6 +2370,9 @@
         const keepHist = Array.isArray(parsed.history) && parsed.history.length > 0;
         appState = res.data;
         appState.isDemo = false;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(appState.updatedAt)) {
+          appState.updatedAt = getNowIsoDateTime();
+        }
         if (!keepHist) appendHistory(appState);
         saveState();
         renderAll();
@@ -2338,7 +2409,7 @@
 
       document.getElementById('saveManualBtn').addEventListener('click', () => {
         const payload = {
-          isDemo: false, updatedAt: getTodayIso(),
+          isDemo: false, updatedAt: getNowIsoDateTime(),
           profile: { playerName: document.getElementById('inpPlayer').value, allianceTag: document.getElementById('inpAlly').value },
           base: { hq: document.getElementById('inpHq').value, power: document.getElementById('inpPower').value, diamonds: document.getElementById('inpDiamonds').value },
           resources: { gold: document.getElementById('inpGold').value, food: document.getElementById('inpFood').value, iron: document.getElementById('inpIron').value },
