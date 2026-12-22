@@ -73,11 +73,26 @@ console.log(`planner/ pronto: ${kept + 1} arquivos texto`);
 // no site vizinho que compartilha o repo.
 if (existsSync(join(out, '_expo'))) {
   renameSync(join(out, '_expo'), join(out, 'expo'));
-  for (const file of walk(out)) {
-    if (file.endsWith('.js') || file.endsWith('.html')) {
-      const text = readFileSync(file, 'utf8');
-      if (text.includes('_expo/')) writeFileSync(file, text.replaceAll('_expo/', 'expo/'));
-    }
+}
+// Idem para arquivos começando com "_" (__common, __expo-metro-runtime,
+// _layout): o Jekyll não serve nenhum. Tira os underscores iniciais do
+// nome e reescreve as referências pelo nome do arquivo.
+const renamed = new Map();
+for (const file of walk(out)) {
+  const base = file.split('/').pop();
+  if (base.startsWith('_')) {
+    const clean = base.replace(/^_+/, '');
+    renameSync(file, join(dirname(file), clean));
+    renamed.set(base, clean);
+  }
+}
+for (const file of walk(out)) {
+  if (file.endsWith('.js') || file.endsWith('.html')) {
+    let text = readFileSync(file, 'utf8');
+    const before = text;
+    text = text.replaceAll('_expo/', 'expo/');
+    for (const [from, to] of renamed) text = text.replaceAll(from, to);
+    if (text !== before) writeFileSync(file, text);
   }
 }
 const indexHtml = readFileSync(join(out, 'index.html'), 'utf8');
