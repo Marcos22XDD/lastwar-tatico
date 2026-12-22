@@ -3,7 +3,7 @@ import { Alert, Linking, Modal, Pressable, ScrollView, Text, TextInput, View } f
 import { Link, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useStore } from '../../src/lib/store';
-import { styles, Screen, Btn, Chip, ChipRow, Field, GREEN, GREEN_DARK, INK, MUTED } from '../../src/components/ui';
+import { styles, Screen, Btn, Chip, ChipRow, Field, GREEN, GREEN_DARK, GREEN_TINT, INK, MUTED, FAINT, BORDER } from '../../src/components/ui';
 import { parseOptionalMoney } from '../../src/lib/settings-validation';
 import { Icon, CheckBox, StatusDot, resolveListIcon, type IconName } from '../../src/components/icons';
 import { GuideHint } from '../../src/components/FirstRunGuide';
@@ -206,47 +206,49 @@ export default function ComprasScreen() {
 
   return (
     <Screen tab>
-      {/* Cabeçalho verde — inspirado nos prints do Gemini, sem a marca dele */}
-      <View style={{ backgroundColor: GREEN, borderRadius: 16, padding: 16, marginBottom: 12 }}>
+      <View style={{ marginBottom: 16 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon name="cart" size={20} color="#fff" />
-            <Text style={{ color: '#fff', fontSize: 20, fontWeight: '800' }}>Nossa Lista</Text>
+            <Icon name="cart" size={21} color={GREEN} />
+            <Text style={styles.title}>Nossa Lista</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Pressable onPress={() => setMonth(shiftMonth(month, -1))}><Text style={{ color: '#fff', fontSize: 20 }}>‹</Text></Pressable>
-            <Text style={{ color: '#fff', fontWeight: '700' }}>{monthLabel(month)}</Text>
-            <Pressable onPress={() => setMonth(shiftMonth(month, 1))}><Text style={{ color: '#fff', fontSize: 20 }}>›</Text></Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Pressable onPress={() => setMonth(shiftMonth(month, -1))} accessibilityLabel="Mês anterior" style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="chevronLeft" size={18} color={MUTED} />
+            </Pressable>
+            <Text style={{ fontWeight: '600', fontSize: 14, color: INK, fontVariant: ['tabular-nums'] }}>{monthLabel(month)}</Text>
+            <Pressable onPress={() => setMonth(shiftMonth(month, 1))} accessibilityLabel="Próximo mês" style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="chevronRight" size={18} color={MUTED} />
+            </Pressable>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-          <Pressable onPress={() => setTab('compras')} style={{ flex: 1, backgroundColor: tab === 'compras' ? '#fff' : 'transparent', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
-            <Text style={{ fontWeight: '700', fontSize: 14, color: tab === 'compras' ? GREEN_DARK : '#fff', textAlign: 'center' }}>Compras</Text>
-          </Pressable>
-          <Pressable onPress={() => setTab('consumo')} style={{ flex: 1, backgroundColor: tab === 'consumo' ? '#fff' : 'transparent', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
-            <Text style={{ fontWeight: '700', fontSize: 14, color: tab === 'consumo' ? GREEN_DARK : '#fff', textAlign: 'center' }}>Consumo</Text>
-          </Pressable>
-          <Pressable onPress={() => setTab('desejos')} style={{ flex: 1, backgroundColor: tab === 'desejos' ? '#fff' : 'transparent', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <Icon name="star" size={15} color={tab === 'desejos' ? GREEN_DARK : '#fff'} />
-              <Text style={{ fontWeight: '700', fontSize: 14, color: tab === 'desejos' ? GREEN_DARK : '#fff', textAlign: 'center' }}>Desejos</Text>
-            </View>
-          </Pressable>
+        <View style={{ flexDirection: 'row', backgroundColor: '#E9ECEA', borderRadius: 999, padding: 4, gap: 4, marginTop: 14 }}>
+          {([['compras', 'Compras'], ['consumo', 'Consumo'], ['desejos', 'Desejos']] as Array<[Tab, string]>).map(([id, label]) => (
+            <Pressable
+              key={id}
+              onPress={() => setTab(id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: tab === id }}
+              style={{
+                flex: 1, minHeight: 42, borderRadius: 999, alignItems: 'center', justifyContent: 'center',
+                backgroundColor: tab === id ? '#fff' : 'transparent',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                {id === 'desejos' ? <Icon name="star" size={14} color={tab === id ? GREEN : MUTED} /> : null}
+                <Text style={{ fontWeight: '600', fontSize: 14, color: tab === id ? INK : MUTED }}>{label}</Text>
+              </View>
+            </Pressable>
+          ))}
         </View>
         {tab === 'compras' && (
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-            <Pressable onPress={openReceiptSheet} style={{ flex: 1, backgroundColor: '#fff', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon name="camera" size={16} color={GREEN_DARK} />
-                <Text style={{ fontWeight: '700', fontSize: 14, color: GREEN_DARK, flexShrink: 1, textAlign: 'center' }}>{reading ? 'Lendo…' : 'Ler Nota / Print'}</Text>
-              </View>
-            </Pressable>
-            <Pressable onPress={() => { setProposal(null); setGenOpen(true); }} style={{ flex: 1, backgroundColor: '#34D399', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 4, alignItems: 'center' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon name="sparkles" size={16} color="#fff" />
-                <Text style={{ fontWeight: '700', fontSize: 14, color: '#fff', flexShrink: 1, textAlign: 'center' }}>Gerar Lista do Mês</Text>
-              </View>
-            </Pressable>
+            <View style={{ flex: 1 }}>
+              <Btn title={reading ? 'Lendo…' : 'Ler nota'} icon="camera" ghost onPress={openReceiptSheet} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Btn title="Gerar lista" icon="sparkles" ghost onPress={() => { setProposal(null); setGenOpen(true); }} />
+            </View>
           </View>
         )}
       </View>
@@ -271,7 +273,7 @@ export default function ComprasScreen() {
             <Field placeholder="Produto (ex.: Sabão em pó, Leite)…" value={name} onChangeText={setName} onSubmitEditing={addItem} inputRef={nameRef} />
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
               <View style={{ flex: 1 }}><Field placeholder="Qtd / Peso (ex.: 1, 500)" keyboardType="decimal-pad" value={qty} onChangeText={setQty} /></View>
-              <Btn title="+ Adicionar" onPress={addItem} />
+              <Btn title="Adicionar" onPress={addItem} />
             </View>
             {/* Unidades em linha própria que quebra: antes viviam num
                 ScrollView horizontal espremido entre Qtd e o botão, e o
@@ -284,7 +286,7 @@ export default function ComprasScreen() {
               </ChipRow>
             </View>
             <Text style={[styles.small, { marginTop: 8 }]}>
-              Sem lista suspensa: se uma lista está aberta, o item vai para ela. Na visão “Todas”, o app categoriza sozinho (ex.: Dorflex → Farmácia).
+              Na visão “Todas”, o app categoriza sozinho: Dorflex vai para Farmácia, maçã para Quitanda.
             </Text>
           </View>
 
@@ -295,15 +297,15 @@ export default function ComprasScreen() {
               <Chip key={f} label={f === 'todos' ? 'Todos' : f === 'faltam' ? 'Faltam' : 'Comprados'} active={statusFilter === f} onPress={() => setStatusFilter(f)} />
             ))}
             <Pressable onPress={() => setTab('consumo')} style={[styles.badge, { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-              <Icon name="bolt" size={12} color="#92400E" />
-              <Text style={styles.badgeText}>Onde comprar + barato</Text>
+              <Icon name="bolt" size={12} color={GREEN_DARK} />
+              <Text style={styles.badgeText}>Onde sai mais barato</Text>
             </Pressable>
           </View>
 
           {filtered.length === 0 && (
             <View style={styles.card}>
-              <Text style={{ textAlign: 'center', fontSize: 16, fontWeight: '700' }}>Nenhum item nesta lista!</Text>
-              <Text style={styles.empty}>Comece por aqui — adicione o primeiro item, gere a lista do mês ou leia uma nota fiscal.</Text>
+              <Text style={{ textAlign: 'center', fontSize: 16, fontWeight: '700' }}>A lista está vazia</Text>
+              <Text style={styles.empty}>Adicione o primeiro item acima, gere a lista do mês ou leia uma nota fiscal.</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12, justifyContent: 'center' }}>
                 <Btn title="Adicionar o primeiro item" onPress={() => nameRef.current?.focus()} />
                 <Btn title="Gerar lista do mês" ghost onPress={() => { setProposal(null); setGenOpen(true); }} />
@@ -328,24 +330,24 @@ export default function ComprasScreen() {
                     {item.essential ? <><Icon name="check" size={12} color={GREEN_DARK} /> Essencial</> : 'Essencial?'}
                   </Text>
                 </Pressable>
-                <Pressable onPress={() => deleteShoppingItem(item.id)}><Text style={{ color: '#B91C1C', fontWeight: '700' }}>Excluir</Text></Pressable>
+                <Pressable onPress={() => deleteShoppingItem(item.id)} accessibilityLabel={`Excluir ${item.name}`} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="trash" size={19} color={FAINT} /></Pressable>
               </View>
             </Pressable>
           ))}
 
           <View style={[styles.card, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
             <Text>{filtered.length} itens · {monthItems.filter((i) => i.bought).length} comprados</Text>
-            <Text style={{ fontWeight: '800', fontSize: 16 }}>Total: {formatBRL(total)}</Text>
+            <Text style={{ fontWeight: '600', fontSize: 16 }}>Total: {formatBRL(total)}</Text>
           </View>
         </>
       )}
 
       {tab === 'consumo' && (
         <>
-          <View style={[styles.card, { backgroundColor: '#ECFDF5' }]}>
+          <View style={[styles.card, { backgroundColor: '#E6F2EF' }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="idea" size={16} color={GREEN} />
-              <Text style={{ fontWeight: '800', fontSize: 16 }}>Aprendizado de Consumo do Casal</Text>
+              <Text style={{ fontWeight: '600', fontSize: 16 }}>Aprendizado de Consumo do Casal</Text>
             </View>
             <Text style={[styles.small, { marginTop: 4 }]}>
               Com base na quantidade/peso (kg, ml, mg, un) e nas datas em que vocês compram, calculamos quantos dias cada produto dura na casa de vocês — só depois de 2 compras do mesmo produto. Com 1 compra só, o app mostra “sem dados suficientes” em vez de inventar um ritmo.
@@ -417,10 +419,10 @@ export default function ComprasScreen() {
 
       {tab === 'desejos' && (
         <>
-          <View style={[styles.card, { backgroundColor: '#FFFBEB' }]}>
+          <View style={[styles.card, { backgroundColor: '#FFFFFF' }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Icon name="bell" size={16} color="#92400E" />
-              <Text style={{ fontWeight: '800' }}>Monitoramento de preço — versão 1</Text>
+              <Icon name="bell" size={16} color="#8A5A12" />
+              <Text style={{ fontWeight: '600' }}>Monitoramento de preço — versão 1</Text>
             </View>
             <Text style={[styles.small, { marginTop: 4 }]}>
               Monitoramos automaticamente Mercado Livre e Shopee (APIs oficiais, 1x por dia).
@@ -430,10 +432,10 @@ export default function ComprasScreen() {
           </View>
 
           {/* Reforço positivo — Vitórias + "Já se pagou?" (grátis, sem culpa) */}
-          <View style={[styles.card, { backgroundColor: '#FFFBEB' }]}>
+          <View style={[styles.card, { backgroundColor: '#FFFFFF' }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Icon name="trophy" size={16} color="#92400E" />
-              <Text style={{ fontWeight: '800', fontSize: 16 }}>Vitórias — o que vocês já conquistaram</Text>
+              <Icon name="trophy" size={16} color="#8A5A12" />
+              <Text style={{ fontWeight: '600', fontSize: 16 }}>Vitórias — o que vocês já conquistaram</Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
               <Icon name="money" size={15} color={INK} />
@@ -475,15 +477,15 @@ export default function ComprasScreen() {
             <View style={{ marginTop: 12, borderTopWidth: 1, borderColor: '#FDE68A', paddingTop: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Icon name="money" size={16} color={INK} />
-                <Text style={{ fontWeight: '800' }}>Já se pagou este mês?</Text>
+                <Text style={{ fontWeight: '600' }}>Já se pagou este mês?</Text>
               </View>
               <Text style={[styles.small, { marginTop: 4 }]}>
                 Guardar pouco todo mês, no dia do pagamento, antes de gastar — mesmo que seja pouco.
                 O app só registra a intenção; a transferência de verdade acontece no banco de vocês.
               </Text>
               {saving.paidThisMonth ? (
-                <Text style={{ marginTop: 8, fontWeight: '700', color: '#059669' }}>
-                  <Icon name="check" size={14} color="#059669" /> Já se pagou este mês — {formatBRL(saving.savedThisMonth)} guardados de {formatBRL(saving.goal)} ({saving.pct}%).
+                <Text style={{ marginTop: 8, fontWeight: '700', color: '#0F766E' }}>
+                  <Icon name="check" size={14} color="#0F766E" /> Já se pagou este mês — {formatBRL(saving.savedThisMonth)} guardados de {formatBRL(saving.goal)} ({saving.pct}%).
                 </Text>
               ) : (
                 <>
@@ -521,10 +523,10 @@ export default function ComprasScreen() {
           </View>
 
           {/* Compra Consciente — pacto do casal, sem culpa */}
-          <View style={[styles.card, { backgroundColor: '#ECFDF5' }]}>
+          <View style={[styles.card, { backgroundColor: '#E6F2EF' }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="health" size={16} color={GREEN} />
-              <Text style={{ fontWeight: '800', fontSize: 16 }}>Compra Consciente — pacto do casal</Text>
+              <Text style={{ fontWeight: '600', fontSize: 16 }}>Compra Consciente — pacto do casal</Text>
             </View>
             <Text style={[styles.small, { marginTop: 4 }]}>
               Todo desejo não essencial entra em resfriamento antes de poder ser comprado.
@@ -601,10 +603,10 @@ export default function ComprasScreen() {
             </View>
           </View>
           {/* Radar do desejo — padrão da semana, sem culpa e sem apontar quem */}
-          <View style={[styles.card, { backgroundColor: '#EFF6FF' }]}>
+          <View style={[styles.card, { backgroundColor: '#FFFFFF' }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="radar" size={16} color="#1D4ED8" />
-              <Text style={{ fontWeight: '800', fontSize: 16 }}>Radar do desejo — esta semana</Text>
+              <Text style={{ fontWeight: '600', fontSize: 16 }}>Radar do desejo — esta semana</Text>
             </View>
             {radar.total === 0 && (
               <Text style={[styles.small, { marginTop: 4 }]}>
@@ -658,11 +660,11 @@ export default function ComprasScreen() {
             <View key={w.id} style={styles.card}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={{ fontWeight: '700', fontSize: 16 }}>{w.name}</Text>
-                {w.belowAverage && <View style={[styles.badge, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}><Icon name="flame" size={12} color="#92400E" /><Text style={styles.badgeText}>ABAIXO DA MÉDIA</Text></View>}
+                {w.belowAverage && <View style={[styles.badge, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}><Icon name="flame" size={12} color="#8A5A12" /><Text style={styles.badgeText}>ABAIXO DA MÉDIA</Text></View>}
               </View>
               <View style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Icon name={STATUS_LABELS[w.status].icon} size={15} color={w.status === 'desistiu' ? '#059669' : w.status === 'liberado' ? '#047857' : '#92400E'} />
-                <Text style={{ fontWeight: '700', color: w.status === 'desistiu' ? '#059669' : w.status === 'liberado' ? '#047857' : '#92400E' }}>
+                <Icon name={STATUS_LABELS[w.status].icon} size={15} color={w.status === 'desistiu' ? '#0F766E' : w.status === 'liberado' ? '#115E59' : '#8A5A12'} />
+                <Text style={{ fontWeight: '700', color: w.status === 'desistiu' ? '#0F766E' : w.status === 'liberado' ? '#115E59' : '#8A5A12' }}>
                   {STATUS_LABELS[w.status].label}{w.status === 'resfriando' ? ` — ${cooling.label}` : ''}
                 </Text>
               </View>
@@ -757,12 +759,12 @@ export default function ComprasScreen() {
                 const release = canRelease(item, state.conscious);
                 const dual = needsDualApproval(item, state.conscious);
                 const pipa = item.pipa ?? { preciso: null, imediatamente: null, possoPagar: null, menorPreco: null };
-                const verdictBg = verdict === 'verde' ? '#ECFDF5' : verdict === 'amarelo' ? '#FFFBEB' : verdict === 'vermelho' ? '#FEF2F2' : '#F3F4F6';
+                const verdictBg = verdict === 'verde' ? '#E6F2EF' : verdict === 'amarelo' ? '#FFFFFF' : verdict === 'vermelho' ? '#FEF2F2' : '#F3F4F6';
                 return (
                   <>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <Icon name="chat" size={20} color={INK} />
-                      <Text style={{ fontSize: 20, fontWeight: '800' }}>Decidir juntos</Text>
+                      <Text style={{ fontSize: 20, fontWeight: '600' }}>Decidir juntos</Text>
                     </View>
                     <Text style={{ fontSize: 17, fontWeight: '700', marginTop: 4 }}>{item.name}</Text>
                     <Text style={styles.small}>
@@ -773,7 +775,7 @@ export default function ComprasScreen() {
                     <View style={[styles.card, { backgroundColor: verdictBg, marginTop: 12 }]}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <StatusDot color={verdict === 'verde' ? '#22C55E' : verdict === 'amarelo' ? '#EAB308' : verdict === 'vermelho' ? '#EF4444' : '#9CA3AF'} size={12} />
-                        <Text style={{ fontWeight: '800', fontSize: 16 }}>
+                        <Text style={{ fontWeight: '600', fontSize: 16 }}>
                           {vLabel.title}
                         </Text>
                       </View>
@@ -862,15 +864,15 @@ export default function ComprasScreen() {
             <ScrollView>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Icon name="sparkles" size={20} color={INK} />
-                <Text style={{ fontSize: 20, fontWeight: '800' }}>Gerar Lista do Mês</Text>
+                <Text style={{ fontSize: 20, fontWeight: '600' }}>Gerar Lista do Mês</Text>
               </View>
               <Text style={styles.subtitle}>Escolha qual métrica usar para montar a lista</Text>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-                <Pressable onPress={() => setMetric('nossas-listas')} style={{ flex: 1, backgroundColor: metric === 'nossas-listas' ? '#ECFDF5' : '#F3F4F6', borderRadius: 12, padding: 12, alignItems: 'center' }}>
+                <Pressable onPress={() => setMetric('nossas-listas')} style={{ flex: 1, backgroundColor: metric === 'nossas-listas' ? '#E6F2EF' : '#F3F4F6', borderRadius: 12, padding: 12, alignItems: 'center' }}>
                   <Text style={{ fontWeight: '700', color: GREEN_DARK }}>1. Nossas Listas</Text>
                 </Pressable>
-                <Pressable onPress={() => setMetric('ia')} style={{ flex: 1, backgroundColor: metric === 'ia' ? '#F3E8FF' : '#F3F4F6', borderRadius: 12, padding: 12, alignItems: 'center' }}>
-                  <Text style={{ fontWeight: '700', color: '#7C3AED' }}>2. Categorização IA</Text>
+                <Pressable onPress={() => setMetric('ia')} style={{ flex: 1, backgroundColor: metric === 'ia' ? '#E6F2EF' : '#F3F4F6', borderRadius: 12, padding: 12, alignItems: 'center' }}>
+                  <Text style={{ fontWeight: '700', color: '#115E59' }}>2. Categorização IA</Text>
                 </Pressable>
               </View>
 
@@ -942,7 +944,7 @@ export default function ComprasScreen() {
             <ScrollView>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Icon name="camera" size={20} color={INK} />
-                <Text style={{ fontSize: 20, fontWeight: '800' }}>Nota Fiscal lida</Text>
+                <Text style={{ fontSize: 20, fontWeight: '600' }}>Nota Fiscal lida</Text>
               </View>
               {receiptMsg ? <Text style={[styles.small, { marginTop: 4 }]}>{receiptMsg}</Text> : null}
               <View style={{ marginTop: 12 }}>

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useStore } from '../../src/lib/store';
 import { formatCountdown, otherPerson } from '../../src/lib/alarm';
 import { PEOPLE } from '../../src/lib/types';
-import { styles, Screen, Btn, GREEN, ROSE } from '../../src/components/ui';
+import { styles, Screen, ScreenHeader, Btn, GREEN, GREEN_TINT, ROSE, MUTED } from '../../src/components/ui';
 import { Icon } from '../../src/components/icons';
 import { GuideHint } from '../../src/components/FirstRunGuide';
 
@@ -42,48 +42,58 @@ export default function BastaoScreen() {
 
   return (
     <Screen tab>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={styles.title}>Passa o Bastão</Text>
-        <Icon name="baton" size={20} color={GREEN} />
-      </View>
-      <Text style={styles.subtitle}>
-        Tarefa com timer: quando o tempo acaba, quem está com ela tem 5 minutos para concluir.
-        Se não concluir — na hora, se for urgente — o outro parceiro é chamado e pode assumir.
-      </Text>
+      <ScreenHeader
+        title="Passa o Bastão"
+        icon="baton"
+        subtitle="Tarefa com timer. Acabou o tempo, o outro é chamado para assumir."
+      />
 
       {!run && (
-        <View style={styles.card}>
-          <Text style={styles.section}>Começar uma tarefa</Text>
+        <>
+          <Text style={[styles.section, { marginBottom: 10 }]}>Começar uma tarefa</Text>
           {state.templates.map((t) => (
-            <View key={t.id} style={{ marginBottom: 12, borderBottomWidth: 1, borderColor: '#F3F4F6', paddingBottom: 12 }}>
-              <Text style={{ fontWeight: '700', fontSize: 16 }}>{t.name}</Text>
-              {t.steps.map((s) => (
-                <Text key={s.id} style={styles.small}>
-                  • {s.title} — {s.durationMin} min{s.waitAfterPreviousMin > 0 ? ` (começa ${s.waitAfterPreviousMin} min depois da anterior)` : ''}
+            <View key={t.id} style={styles.card}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <Text style={{ fontWeight: '600', fontSize: 16 }}>{t.name}</Text>
+                <Text style={[styles.small, { fontVariant: ['tabular-nums'] }]}>
+                  {t.steps.reduce((acc, s) => acc + s.durationMin, 0)} min no total
                 </Text>
-              ))}
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                <Btn title="Iniciar" disabled={starting} onPress={() => handleStart(t.id, false)} />
-                <Btn title="Urgente" icon="bolt" ghost disabled={starting} onPress={() => handleStart(t.id, true)} />
+              </View>
+              <View style={{ marginTop: 8, gap: 4 }}>
+                {t.steps.map((s, i) => (
+                  <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: GREEN, width: 16, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
+                    <Text style={{ flex: 1, fontSize: 14, color: '#3F4A45' }}>{s.title}</Text>
+                    <Text style={[styles.small, { fontVariant: ['tabular-nums'] }]}>
+                      {s.durationMin} min{s.waitAfterPreviousMin > 0 ? ` · espera ${s.waitAfterPreviousMin} min` : ''}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+                <View style={{ flex: 1 }}><Btn title="Iniciar" disabled={starting} onPress={() => handleStart(t.id, false)} /></View>
+                <View style={{ flex: 1 }}><Btn title="Urgente" icon="bolt" ghost disabled={starting} onPress={() => handleStart(t.id, true)} /></View>
               </View>
             </View>
           ))}
-          <Text style={styles.small}>Urgente: sem tolerância — se não concluir na hora, o outro é chamado na hora.</Text>
-        </View>
+          <Text style={[styles.small, { marginBottom: 14 }]}>
+            Normal: 5 minutos de tolerância antes de chamar o outro. Urgente: chama na hora.
+          </Text>
+        </>
       )}
 
       {run && step && (
-        <View style={[styles.card, { backgroundColor: step.status === 'ringing' ? '#FEF2F2' : '#ECFDF5' }]}>
-          <Text style={{ fontWeight: '800', fontSize: 18 }}>{run.templateName}</Text>
+        <View style={[styles.card, { backgroundColor: step.status === 'ringing' ? '#FBEAE9' : GREEN_TINT }]}>
+          <Text style={{ fontWeight: '600', fontSize: 17 }}>{run.templateName}</Text>
           <Text style={{ fontSize: 16, marginTop: 6 }}>{step.title}</Text>
           <Text style={{ fontSize: 15, marginTop: 2 }}>Com: {PEOPLE[step.holder].name}</Text>
-          <Text style={{ fontSize: 34, fontWeight: '800', marginTop: 8, color: step.status === 'ringing' ? ROSE : GREEN }}>
+          <Text style={{ fontSize: 44, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'], marginTop: 8, color: step.status === 'ringing' ? ROSE : GREEN }}>
             {step.status === 'paused' ? 'Pausado' : remaining != null ? formatCountdown(remaining) : '—'}
           </Text>
           {step.status === 'ringing' && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="alarm" size={16} color={ROSE} />
-              <Text style={{ color: ROSE, fontWeight: '700' }}>Tempo acabou! {run.urgent ? 'Urgente: o outro já foi chamado.' : 'Tolerância de 5 min correndo.'}</Text>
+              <Text style={{ color: ROSE, fontWeight: '600' }}>Tempo acabou! {run.urgent ? 'Urgente: o outro já foi chamado.' : 'Tolerância de 5 min correndo.'}</Text>
             </View>
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>

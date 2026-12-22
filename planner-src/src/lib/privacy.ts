@@ -184,6 +184,34 @@ export function migrateHabitTasks(state: AppState, today: string): AppState {
  * é conta) e o ciclo da despensa é recalculado do histórico real — o
  * "30 dias" inventado da versão antiga não sobrevive ao carregamento.
  */
+
+/**
+ * Remove os exemplos que o seed antigo semeava como se fossem dados do
+ * casal (refino 22/12). Só cai o que é reconhecível como exemplo
+ * intocado: tarefa com isSeed, evento/meta/conta/hábitos com os valores
+ * exatos do seed. Dado criado ou editado pelo casal não casa e fica.
+ */
+export function purgeSeedExamples(state: AppState): AppState {
+  const seedHabitKeys = new Set(['Treino|marcos|3', 'Beber 2L de água|marcos|7', 'Ler 10 páginas|rhayanne|5']);
+  const loggedHabitIds = new Set((state.habitLogs ?? []).map((l) => l.habitId));
+  return {
+    ...state,
+    tasks: (state.tasks ?? []).filter((t) => !t.isSeed),
+    events: (state.events ?? []).filter(
+      (e) => !(e.title === 'Consulta com a ginecologista' && e.time === '15:00' && e.owner === 'rhayanne'),
+    ),
+    goals: (state.goals ?? []).filter(
+      (g) => !(g.title === 'Guardar para o Réveillon' && g.steps?.length === 3 && g.steps[0]?.title === 'Definir o valor total do casal'),
+    ),
+    bills: (state.bills ?? []).filter(
+      (b) => !(b.name === 'Internet' && b.amount === 129.9 && b.dueDay === 15 && b.payer === 'rhayanne' && (b.paidMonths?.length ?? 0) === 0),
+    ),
+    habits: (state.habits ?? []).filter(
+      (h) => !(seedHabitKeys.has(`${h.name}|${h.owner}|${h.targetPerWeek}`) && !loggedHabitIds.has(h.id)),
+    ),
+  };
+}
+
 export function migrateStoredState(state: AppState): AppState {
   const fallbackPerson: PersonId = state.currentPerson === 'rhayanne' ? 'rhayanne' : 'marcos';
   const tasks = Array.isArray(state.tasks) ? state.tasks.map(migrateTask) : [];
@@ -201,7 +229,9 @@ export function migrateStoredState(state: AppState): AppState {
   // P1-7 (b): tira daqui as tarefas que são hábitos (o seed antigo
   // semeava os dois) — a conclusão, quando houver, vira marcação do
   // hábito hoje em vez de sumir; ver migrateHabitTasks.
-  return migrateHabitTasks({
+  // Purge por último: a dedup tarefa-hábito precisa dos hábitos do
+  // seed ainda presentes para reconhecer a tarefa duplicada.
+  return purgeSeedExamples(migrateHabitTasks({
     ...state,
     currentPerson: fallbackPerson,
     guide,
@@ -212,5 +242,5 @@ export function migrateStoredState(state: AppState): AppState {
     purchases,
     bills,
     pantry,
-  }, todayISO());
+  }, todayISO()));
 }

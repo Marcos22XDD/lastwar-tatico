@@ -38,7 +38,7 @@
       [
         "expo-notifications",
         {
-          "color": "#059669",
+          "color": "#0F766E",
           "icon": "./assets/icon.png"
         }
       ],
@@ -47,7 +47,7 @@
     "scheme": "plannerdocasal",
     "slug": "planner-do-casal",
     "splash": {
-      "backgroundColor": "#059669",
+      "backgroundColor": "#0F766E",
       "image": "./assets/splash.png",
       "resizeMode": "contain"
     },
@@ -55,10 +55,10 @@
     "version": "0.1.0",
     "web": {
       "bundler": "metro",
-      "output": "static",
+      "output": "single",
       "name": "Planner do Casal",
       "shortName": "Planner Casal",
-      "themeColor": "#059669",
+      "themeColor": "#0F766E",
       "backgroundColor": "#F9FAFB",
       "lang": "pt-BR",
       "description": "Agenda, tarefas, compras e Passa o Bastão para o casal."

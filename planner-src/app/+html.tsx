@@ -20,7 +20,7 @@ export default function Root({ children }: PropsWithChildren) {
         <title>Planner do Casal</title>
         <meta name="description" content="Agenda, tarefas, compras e Passa o Bastão para o casal." />
         <link rel="manifest" href="./manifest.webmanifest" />
-        <meta name="theme-color" content="#059669" />
+        <meta name="theme-color" content="#0F766E" />
         <link rel="icon" href="./icon-192.png" />
         <link rel="apple-touch-icon" href="./icon-180.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,7 +30,7 @@ export default function Root({ children }: PropsWithChildren) {
         <ScrollViewStyleReset />
         <script
           dangerouslySetInnerHTML={{
-            __html: `if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); }); }`,
+            __html: `if ('serviceWorker' in navigator) { var hadController = !!navigator.serviceWorker.controller; var reloading = false; navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadController && !reloading) { reloading = true; window.location.reload(); } }); window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').then(function (reg) { reg.update().catch(function () {}); }).catch(function () {}); }); }`,
           }}
         />
       </head>

@@ -732,6 +732,10 @@ describe('P1-7 — deduplicação na fonte', () => {
 
   it('migrateHabitTasks: tarefa-hábito some; a concluída vira marcação do hábito hoje', () => {
     const s = seedState();
+    s.habits = [
+      { id: 'h-agua', name: 'Beber 2L de água', owner: 'marcos', targetPerWeek: 7, color: '#0F766E' },
+      { id: 'h-ler', name: 'Ler 10 páginas', owner: 'rhayanne', targetPerWeek: 5, color: '#B3546B' },
+    ];
     const t = (over: Partial<Task> = {}): Task => ({
       id: 't', title: 'T', owner: 'ambos', done: false, priority: 'media',
       createdAt: '2026-12-07T10:00:00', ...over,
@@ -753,6 +757,10 @@ describe('P1-7 — deduplicação na fonte', () => {
 
   it('migrateHabitTasks: marcação de hoje já existente não duplica', () => {
     const s = seedState();
+    s.habits = [
+      { id: 'h-agua', name: 'Beber 2L de água', owner: 'marcos', targetPerWeek: 7, color: '#0F766E' },
+      { id: 'h-ler', name: 'Ler 10 páginas', owner: 'rhayanne', targetPerWeek: 5, color: '#B3546B' },
+    ];
     const ler = s.habits.find((h) => h.name === 'Ler 10 páginas');
     expect(ler).toBeDefined();
     s.habitLogs = [{ habitId: ler!.id, date: todayISO() }];
@@ -767,6 +775,10 @@ describe('P1-7 — deduplicação na fonte', () => {
 
   it('migrateHabitTasks: tarefa "ambos" não toca em hábito "Só meu" do outro', () => {
     const s = seedState();
+    s.habits = [
+      { id: 'h-agua', name: 'Beber 2L de água', owner: 'marcos', targetPerWeek: 7, color: '#0F766E' },
+      { id: 'h-ler', name: 'Ler 10 páginas', owner: 'rhayanne', targetPerWeek: 5, color: '#B3546B' },
+    ];
     const ler = s.habits.find((h) => h.name === 'Ler 10 páginas');
     expect(ler).toBeDefined();
     s.habits = s.habits.map((h) => (h.id === ler!.id ? { ...h, isPrivate: true, privateOwner: 'rhayanne' as const } : h));
@@ -781,6 +793,10 @@ describe('P1-7 — deduplicação na fonte', () => {
 
   it('migrateStoredState aplica a migração de tarefas-hábito ao carregar', () => {
     const s = seedState();
+    s.habits = [
+      { id: 'h-agua', name: 'Beber 2L de água', owner: 'marcos', targetPerWeek: 7, color: '#0F766E' },
+      { id: 'h-ler', name: 'Ler 10 páginas', owner: 'rhayanne', targetPerWeek: 5, color: '#B3546B' },
+    ];
     s.tasks = [{
       id: 'a', title: 'Beber 2L de água', owner: 'marcos', done: false,
       priority: 'media', createdAt: '2026-12-07T10:00:00',
@@ -865,17 +881,20 @@ describe('P1-8 (b) — conta com valor zero não é conta', () => {
     expect(out.map((b) => b.id)).toEqual(['b']);
   });
 
-  it('seed: nenhuma conta nasce com valor zero', () => {
+  it('seed: nenhuma conta nasce com valor zero (seed sem dados inventados)', () => {
     const s = seedState();
-    expect(s.bills.length).toBeGreaterThan(0);
-    for (const b of s.bills) expect(b.amount).toBeGreaterThan(0);
+    expect(s.bills).toHaveLength(0);
+    expect(s.tasks).toHaveLength(0);
+    expect(s.events).toHaveLength(0);
+    expect(s.goals).toHaveLength(0);
+    expect(s.habits).toHaveLength(0);
   });
 
   it('migrateStoredState: estado salvo com conta zerada perde só ela', () => {
     const s = seedState();
     s.bills = [
       bill({ id: 'a', name: 'Aluguel', amount: 0, payer: 'marcos' }),
-      bill({ id: 'b', name: 'Internet', amount: 129.9 }),
+      bill({ id: 'b', name: 'Internet', amount: 129.9, payer: 'marcos' }),
     ];
     const m = migrateStoredState(s);
     expect(m.bills.map((b) => b.name)).toEqual(['Internet']);
@@ -983,12 +1002,9 @@ describe('P1-9 (a) — data DD/MM/AAAA na borda, ISO só por dentro', () => {
 });
 
 describe('P1-9 (b) — o título digitado é o que aparece na lista', () => {
-  it('seed: o evento de exemplo tem título de verdade, diferente do tipo "Consulta"', () => {
+  it('seed: nenhum evento inventado; título digitado é o que fica', () => {
     const s = seedState();
-    expect(s.events).toHaveLength(1);
-    expect(s.events[0].title).toBe('Consulta com a ginecologista');
-    expect(s.events[0].title).not.toBe('Consulta');
-    expect(s.events[0].kind).toBe('consulta');
+    expect(s.events).toHaveLength(0);
   });
 });
 
@@ -1021,14 +1037,13 @@ describe('P1-9 (c) — passo vencido nunca fica pendente em silêncio', () => {
   });
 
   it('cenário do teste real: "Confirmar o lugar até novembro" está vencido em dezembro', () => {
-    const s = seedState();
-    const reveillon = s.goals.find((g) => g.title === 'Guardar para o Réveillon');
-    expect(reveillon).toBeDefined();
-    const confirm = reveillon!.steps.find((st) => st.title === 'Confirmar o lugar até novembro');
-    expect(confirm).toBeDefined();
-    expect(confirm!.date).toBe('2026-11-30');
-    expect(isOverdueStep(confirm!, today)).toBe(true);
-    expect(overdueSteps(reveillon!, today)).toHaveLength(1);
+    const reveillon = goal([
+      step({ id: '1', title: 'Definir o valor total do casal', done: true }),
+      step({ id: '2', title: 'Confirmar o lugar até novembro', date: '2026-11-30' }),
+    ]);
+    const confirm = reveillon.steps[1];
+    expect(isOverdueStep(confirm, today)).toBe(true);
+    expect(overdueSteps(reveillon, today)).toHaveLength(1);
   });
 
   it('migrateGoalStepDates: estado salvo sem prazo ganha 30/11/2026; o resto não é tocado', () => {
@@ -1047,12 +1062,9 @@ describe('P1-9 (c) — passo vencido nunca fica pendente em silêncio', () => {
 
   it('migrateStoredState aplica a migração ao carregar o estado antigo', () => {
     const s = seedState();
-    const g = s.goals.find((x) => x.title === 'Guardar para o Réveillon');
-    expect(g).toBeDefined();
-    g!.steps = g!.steps.map((st) => (st.title === 'Confirmar o lugar até novembro' ? { ...st, date: undefined } : st));
+    s.goals = [goal([step({ id: '2', title: 'Confirmar o lugar até novembro' })])];
     const m = migrateStoredState(s);
-    const mg = m.goals.find((x) => x.title === 'Guardar para o Réveillon');
-    expect(mg!.steps.find((st) => st.title === 'Confirmar o lugar até novembro')!.date).toBe('2026-11-30');
+    expect(m.goals[0].steps[0].date).toBe('2026-11-30');
   });
 });
 
@@ -1064,6 +1076,26 @@ describe('P1-9 (nota P1-8) — dia do vencimento da conta é 1–31, sem dia inv
     for (const bad of ['0', '32', '45', '', 'abc']) {
       expect(parseIntegerInput(bad, 1, 31).ok, bad).toBe(false);
     }
+  });
+});
+
+describe('refino 22/12 — purge dos exemplos do seed antigo', () => {
+  it('migrateStoredState remove exemplos intocados e mantém dado do casal', () => {
+    const s = seedState();
+    s.tasks = [
+      { id: 'seed', title: 'Agendar revisão do carro', owner: 'ambos', done: false, priority: 'media', createdAt: '2026-12-07T00:00:00.000Z', isSeed: true },
+      { id: 'real', title: 'Comprar pilhas', owner: 'ambos', done: false, priority: 'media', createdAt: '2026-12-07T00:00:00.000Z' },
+    ];
+    s.bills = [{ id: 'b', name: 'Internet', amount: 129.9, dueDay: 15, payer: 'rhayanne', paidMonths: [] }];
+    s.goals = [{ id: 'g', title: 'Guardar para o Réveillon', owner: 'ambos', year: 2027, steps: [
+      { id: '1', title: 'Definir o valor total do casal', done: true },
+      { id: '2', title: 'Separar R$ 100 por semana', done: false },
+      { id: '3', title: 'Confirmar o lugar até novembro', date: '2026-11-30', done: false },
+    ] }];
+    const m = migrateStoredState(s);
+    expect(m.tasks.map((t) => t.id)).toEqual(['real']);
+    expect(m.bills).toHaveLength(0);
+    expect(m.goals).toHaveLength(0);
   });
 });
 
@@ -1150,11 +1182,12 @@ describe('P2-11 — guia de primeira vez (primeira vitória em 2 minutos)', () =
     expect(hasUserData(purchase)).toBe(true);
 
     const habit = seedState();
-    habit.habitLogs = [{ habitId: habit.habits[0].id, date: '2026-12-07' }];
+    habit.habits = [{ id: 'h1', name: 'Treino', owner: 'marcos', targetPerWeek: 3, color: '#0F766E' }];
+    habit.habitLogs = [{ habitId: 'h1', date: '2026-12-07' }];
     expect(hasUserData(habit)).toBe(true);
 
     const bill = seedState();
-    bill.bills = [{ ...bill.bills[0], paidMonths: ['2026-12'] }];
+    bill.bills = [{ id: 'b1', name: 'Internet', amount: 129.9, dueDay: 15, payer: 'rhayanne', paidMonths: ['2026-12'] }];
     expect(hasUserData(bill)).toBe(true);
 
     const list = seedState();

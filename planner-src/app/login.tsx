@@ -51,7 +51,7 @@ export default function LoginScreen() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={styles.title}>Sincronizar os dois celulares</Text>
+        <Text style={styles.title}>Dois celulares</Text>
         <Icon name="people" size={20} color={GREEN} />
       </View>
       <Text style={[styles.small, { marginTop: 6, lineHeight: 19 }]}>
@@ -61,7 +61,7 @@ export default function LoginScreen() {
 
       {!isPairingConfigured ? (
         <View style={[styles.card, { marginTop: 12 }]}>
-          <Text style={{ fontWeight: '700' }}>Sincronização não configurada</Text>
+          <Text style={{ fontWeight: '600' }}>Sincronização não configurada</Text>
           <Text style={[styles.small, { marginTop: 4 }]}>
             Esta versão não tem o servidor de sincronização configurado —
             os dados ficam só neste aparelho.
@@ -69,8 +69,8 @@ export default function LoginScreen() {
         </View>
       ) : pairing.session ? (
         <>
-          <View style={[styles.card, { marginTop: 12, backgroundColor: '#ECFDF5' }]}>
-            <Text style={{ fontWeight: '700' }}>
+          <View style={[styles.card, { marginTop: 12, backgroundColor: '#E6F2EF' }]}>
+            <Text style={{ fontWeight: '600' }}>
               Pareado como {PEOPLE[pairing.session.person].name}
             </Text>
             <Text style={[styles.small, { marginTop: 4 }]}>{statusText}</Text>
@@ -88,13 +88,13 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.card}>
-            <Text style={{ fontWeight: '700' }}>Entrar em outro aparelho</Text>
+            <Text style={{ fontWeight: '600' }}>Entrar em outro aparelho</Text>
             {pairing.code ? (
               <>
                 <Text style={[styles.small, { marginTop: 4 }]}>
                   Digite este código no outro celular (vale 24h, uso único):
                 </Text>
-                <Text style={{ fontSize: 30, fontWeight: '800', letterSpacing: 2, marginTop: 8, fontVariant: ['tabular-nums'] }}>
+                <Text style={{ fontSize: 30, fontWeight: '700', letterSpacing: 2, marginTop: 8, fontVariant: ['tabular-nums'] }}>
                   {pairing.code}
                 </Text>
               </>
@@ -110,7 +110,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.card}>
-            <Text style={{ fontWeight: '700' }}>Desparear este celular</Text>
+            <Text style={{ fontWeight: '600' }}>Desparear este celular</Text>
             <Text style={[styles.small, { marginTop: 4 }]}>
               Para de sincronizar aqui. Os dados locais continuam neste aparelho.
             </Text>
@@ -123,7 +123,7 @@ export default function LoginScreen() {
       ) : (
         <>
           <View style={[styles.card, { marginTop: 12 }]}>
-            <Text style={{ fontWeight: '700' }}>Quem é você neste celular?</Text>
+            <Text style={{ fontWeight: '600' }}>Quem é você neste celular?</Text>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Chip label="Marcos" active={person === 'marcos'} onPress={() => setPerson('marcos')} />
               <Chip label="Rhayanne" active={person === 'rhayanne'} onPress={() => setPerson('rhayanne')} />
@@ -131,7 +131,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.card}>
-            <Text style={{ fontWeight: '700' }}>Primeiro celular do casal</Text>
+            <Text style={{ fontWeight: '600' }}>Primeiro celular do casal</Text>
             <Text style={[styles.small, { marginTop: 4, lineHeight: 18 }]}>
               Crie o pareamento aqui e mostre o código para o outro celular.
             </Text>
@@ -142,7 +142,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.card}>
-            <Text style={{ fontWeight: '700' }}>Já tenho um código</Text>
+            <Text style={{ fontWeight: '600' }}>Já tenho um código</Text>
             <Text style={[styles.small, { marginTop: 4 }]}>
               Digite o código que apareceu no outro celular.
             </Text>

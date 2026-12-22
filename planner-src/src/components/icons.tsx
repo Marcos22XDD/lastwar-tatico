@@ -57,7 +57,11 @@ export type IconName =
   | 'pharmacy'
   | 'produce'
   | 'cleaning'
-  | 'list';
+  | 'list'
+  | 'chevronRight'
+  | 'chevronLeft'
+  | 'trash'
+  | 'close';
 
 type IoniconsName = ComponentProps<typeof Ionicons>['name'];
 
@@ -109,6 +113,10 @@ const GLYPHS: Record<IconName, IoniconsName> = {
   produce: 'nutrition-outline',
   cleaning: 'water-outline',
   list: 'list-outline',
+  chevronRight: 'chevron-forward-outline',
+  chevronLeft: 'chevron-back-outline',
+  trash: 'trash-outline',
+  close: 'close-outline',
 };
 
 export function Icon({ name, size = 16, color = '#111827' }: { name: IconName; size?: number; color?: string | null }) {
@@ -116,7 +124,7 @@ export function Icon({ name, size = 16, color = '#111827' }: { name: IconName; s
 }
 
 /** Caixa de marcação vetorial (substitui ✅ / ☐ / ☑️ / ⬜). */
-export function CheckBox({ checked, size = 20, color = '#059669' }: { checked: boolean; size?: number; color?: string }) {
+export function CheckBox({ checked, size = 20, color = '#0F766E' }: { checked: boolean; size?: number; color?: string }) {
   if (!checked) {
     return (
       <View

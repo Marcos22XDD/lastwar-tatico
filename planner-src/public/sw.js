@@ -2,7 +2,7 @@
  * Cache: navegação network-first com fallback; assets cache-first.
  * Nunca cacheia chamadas ao servidor de sincronização (outra origem
  * e POST — o fetch handler só trata GET da mesma origem). */
-const CACHE = 'planner-casal-v1';
+const CACHE = 'planner-casal-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

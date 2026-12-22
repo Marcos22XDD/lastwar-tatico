@@ -32,46 +32,20 @@ export const DEFAULT_SHOPPING_LISTS: ShoppingList[] = [
 ];
 
 export function seedState(): AppState {
+  // Sem dados inventados (refino 22/12): o app abre vazio e elegante,
+  // com o guia de primeira vez apontando a primeira ação. Só nascem
+  // os templates do Bastão e as listas padrão de compras — estrutura,
+  // não dado do casal. Quem já tinha o seed antigo salvo perde os
+  // exemplos na migração (purgeSeedExamples em privacy.ts).
   return {
     currentPerson: 'marcos',
-    // Guia de primeira vez (P2-11): pendente até o casal concluir ou pular.
     guide: { status: 'pending' },
-    // Tarefas de exemplo são tarefas de verdade — nunca hábitos. Hábitos
-    // vivem em `habits` (tela Hábitos, com marcação por dia); semear o
-    // mesmo nome aqui e lá duplicava o item em Hábitos, Tarefas e Hoje
-    // (P1-7). A migração em privacy.ts tira as cópias de dados salvos.
-    tasks: [
-      // isSeed: o guia (P2-11) só conta tarefa adicionada pelo casal.
-      { id: uid(), title: 'Agendar revisão do carro', owner: 'ambos', done: false, priority: 'media', createdAt: new Date().toISOString(), isSeed: true },
-      { id: uid(), title: 'Trocar o filtro do bebedouro', owner: 'marcos', done: false, priority: 'baixa', createdAt: new Date().toISOString(), isSeed: true },
-    ],
-    events: [
-      { id: uid(), title: 'Consulta com a ginecologista', date: todayISO(), time: '15:00', kind: 'consulta', owner: 'rhayanne', remindMinutesBefore: 60 },
-    ],
-    habits: [
-      { id: uid(), name: 'Treino', owner: 'marcos', targetPerWeek: 3, color: '#2563EB' },
-      { id: uid(), name: 'Beber 2L de água', owner: 'marcos', targetPerWeek: 7, color: '#0EA5E9' },
-      { id: uid(), name: 'Ler 10 páginas', owner: 'rhayanne', targetPerWeek: 5, color: '#E85D75' },
-    ],
+    tasks: [],
+    events: [],
+    habits: [],
     habitLogs: [],
-    goals: [
-      {
-        id: uid(),
-        title: 'Guardar para o Réveillon',
-        owner: 'ambos',
-        year: 2027,
-        steps: [
-          { id: uid(), title: 'Definir o valor total do casal', done: true },
-          { id: uid(), title: 'Separar R$ 100 por semana', done: false },
-          { id: uid(), title: 'Confirmar o lugar até novembro', date: '2026-11-30', done: false },
-        ],
-      },
-    ],
-    bills: [
-      // Conta de exemplo de verdade, com valor: conta sem valor (o antigo
-      // "Aluguel R$ 0,00") não é conta — não aparece na lista nem no total.
-      { id: uid(), name: 'Internet', amount: 129.9, dueDay: 15, payer: 'rhayanne', paidMonths: [] },
-    ],
+    goals: [],
+    bills: [],
     healthLogs: [],
     notes: [],
     templates: DEFAULT_TEMPLATES,

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useStore } from '../../src/lib/store';
-import { styles, Screen, Btn, Field, Chip, GREEN } from '../../src/components/ui';
+import { styles, Screen, ScreenHeader, Btn, Field, Chip, GREEN, MUTED, FAINT } from '../../src/components/ui';
 import { Icon, CheckBox } from '../../src/components/icons';
 import type { Assignee } from '../../src/lib/types';
 
@@ -22,11 +22,7 @@ export default function TarefasScreen() {
 
   return (
     <Screen tab>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={styles.title}>Tarefas</Text>
-        <Icon name="tasks" size={20} color={GREEN} />
-      </View>
-      <Text style={styles.subtitle}>Para quem é? Escolha o responsável — ou marque “Só meu” para só você ver.</Text>
+      <ScreenHeader title="Tarefas" icon="tasks" subtitle="Do casal ou só suas — você escolhe quem vê." />
       <View style={[styles.card, { marginTop: 12 }]}>
         <Field placeholder="Nova tarefa…" value={title} onChangeText={setTitle} onSubmitEditing={submit} />
         <Text style={[styles.small, { marginTop: 12, fontWeight: '700' }]}>Para quem é?</Text>
@@ -53,12 +49,14 @@ export default function TarefasScreen() {
             <Text style={{ flex: 1, fontSize: 16, textDecorationLine: t.done ? 'line-through' : 'none' }}>
               {t.title}{t.isPrivate ? <> <Icon name="lock" size={13} color="#6B7280" /></> : ''}
             </Text>
-            <Pressable onPress={() => deleteTask(t.id)}><Text style={{ color: '#B91C1C', fontWeight: '700' }}>Excluir</Text></Pressable>
+            <Pressable onPress={() => deleteTask(t.id)} accessibilityLabel={`Excluir ${t.title}`} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="trash" size={19} color={FAINT} />
+            </Pressable>
           </View>
-          <Text style={styles.small}>{t.owner === 'ambos' ? 'Para os dois' : `Para ${t.owner === 'marcos' ? 'Marcos' : 'Rhayanne'}`} · {t.priority}</Text>
+          <Text style={styles.small}>{t.owner === 'ambos' ? 'Para os dois' : `Para ${t.owner === 'marcos' ? 'Marcos' : 'Rhayanne'}`} · prioridade {t.priority === 'media' ? 'média' : t.priority}</Text>
         </Pressable>
       ))}
-      {visible.tasks.length === 0 && <Text style={styles.empty}>Nenhuma tarefa. Adicione a primeira acima.</Text>}
+      {visible.tasks.length === 0 && <Text style={styles.empty}>Nenhuma tarefa por aqui. Adicione a primeira acima.</Text>}
       <View style={{ height: 24 }} />
     </Screen>
   );

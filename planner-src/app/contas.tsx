@@ -41,7 +41,7 @@ export default function ContasScreen() {
           Compras → Desejos (P1-7): um só lugar, sem repetir o card aqui.
           O Resumo do mês passado continua aqui, em Contas. */}
       <Link href="/(tabs)/compras" asChild>
-        <Pressable style={[styles.card, { backgroundColor: '#FFFBEB' }]}>
+        <Pressable style={[styles.card, { backgroundColor: '#FFFFFF' }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Icon name="trophy" size={16} color="#92400E" />
             <Text style={styles.section}>Vitórias e Radar do desejo</Text>
@@ -53,7 +53,7 @@ export default function ContasScreen() {
       </Link>
 
       {/* Resumo do mês passado — alimenta o veredito "Cabe ou não cabe" */}
-      <View style={[styles.card, { backgroundColor: '#ECFDF5' }]}>
+      <View style={[styles.card, { backgroundColor: '#E6F2EF' }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="chart" size={16} color={GREEN} />
           <Text style={styles.section}>Resumo do mês passado ({lastMonth})</Text>
@@ -130,7 +130,7 @@ export default function ContasScreen() {
                 <Text style={{ fontSize: 16, fontWeight: '700' }}>{b.name}</Text>
                 <Text style={styles.small}>{formatBRL(b.amount)} · vence dia {b.dueDay} · {b.payer === 'marcos' ? 'Marcos' : 'Rhayanne'}</Text>
               </View>
-              <Text style={{ fontWeight: '700', color: isPaid ? '#059669' : '#B91C1C' }}>{isPaid ? 'Pago' : 'A pagar'}</Text>
+              <Text style={{ fontWeight: '700', color: isPaid ? '#0F766E' : '#B91C1C' }}>{isPaid ? 'Pago' : 'A pagar'}</Text>
             </View>
           </Pressable>
         );

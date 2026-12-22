@@ -12,7 +12,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { useStore } from '../lib/store';
 import { GUIDE_STEPS, guideProgress, nextGuideStep, type GuideStepId } from '../lib/first-run-guide';
-import { styles, Btn, GREEN, GREEN_DARK, INK, MUTED } from './ui';
+import { styles, Btn, GREEN, GREEN_DARK, GREEN_TINT, INK, MUTED, FAINT } from './ui';
 import { Icon, CheckBox } from './icons';
 
 export function FirstRunGuide() {
@@ -25,10 +25,10 @@ export function FirstRunGuide() {
   // o casal ver que conseguiu.
   if (progress.doneCount === progress.total) {
     return (
-      <View style={StyleSheet.flatten([styles.card, { backgroundColor: '#ECFDF5', marginTop: 12 }])}>
+      <View style={StyleSheet.flatten([styles.card, { backgroundColor: GREEN_TINT, marginTop: 12 }])}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="trophy" size={18} color={GREEN} />
-          <Text style={{ fontWeight: '800', fontSize: 17 }}>Primeira vitória!</Text>
+          <Text style={{ fontWeight: '600', fontSize: 16 }}>Primeira vitória!</Text>
         </View>
         <Text style={{ marginTop: 6, lineHeight: 20 }}>
           Vocês fizeram os 3 primeiros passos: começaram um Bastão, colocaram um item na lista e
@@ -43,19 +43,19 @@ export function FirstRunGuide() {
 
   const pct = Math.round((progress.doneCount / progress.total) * 100);
   return (
-    <View style={StyleSheet.flatten([styles.card, { backgroundColor: '#FFFBEB', marginTop: 12 }])}>
+    <View style={StyleSheet.flatten([styles.card, { backgroundColor: '#FFFFFF', marginTop: 12 }])}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Icon name="sparkles" size={18} color="#92400E" />
-        <Text style={{ fontWeight: '800', fontSize: 17 }}>Comece por aqui — 2 minutos</Text>
+        <Icon name="sparkles" size={17} color={GREEN} />
+        <Text style={{ fontWeight: '600', fontSize: 16 }}>Primeiros passos do casal</Text>
       </View>
       <Text style={[styles.small, { marginTop: 4 }]}>
-        Três passos rápidos e o app já mostra a primeira vitória de vocês. Dá para pular quando quiserem.
+        Três passos rápidos para o app começar a mostrar a rotina de vocês.
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }}>
-        <View style={{ flex: 1, height: 8, backgroundColor: '#E5E7EB', borderRadius: 4, overflow: 'hidden' }}>
-          <View style={{ height: 8, width: `${pct}%`, backgroundColor: GREEN }} />
+        <View style={{ flex: 1, height: 5, backgroundColor: '#E9ECEA', borderRadius: 3, overflow: 'hidden' }}>
+          <View style={{ height: 5, width: `${pct}%`, backgroundColor: GREEN }} />
         </View>
-        <Text style={{ fontWeight: '800', color: INK }}>{progress.doneCount} de {progress.total}</Text>
+        <Text style={{ fontWeight: '600', color: MUTED, fontSize: 13, fontVariant: ['tabular-nums'] }}>{progress.doneCount} de {progress.total}</Text>
       </View>
       {GUIDE_STEPS.map((step) => {
         const done = progress.steps.find((s) => s.id === step.id)?.done ?? false;
@@ -66,23 +66,23 @@ export function FirstRunGuide() {
             <Pressable
               style={{
                 flexDirection: 'row', alignItems: 'center', gap: 10,
-                marginTop: 12, paddingVertical: 4,
+                marginTop: 4, paddingVertical: 10, minHeight: 48,
               }}
             >
               <CheckBox checked={done} />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: '700', fontSize: 15, color: done ? MUTED : INK }}>
+                <Text style={{ fontWeight: '600', fontSize: 15, color: done ? MUTED : INK }}>
                   {step.title}{done ? ' — feito' : ''}
                 </Text>
                 <Text style={styles.small}>{step.subtitle}</Text>
               </View>
-              {!done && <Text style={{ color: GREEN_DARK, fontWeight: '800', fontSize: 18 }}>›</Text>}
+              {!done && <Icon name="chevronRight" size={17} color={FAINT} />}
             </Pressable>
           </Link>
         );
       })}
       <Pressable onPress={dismissGuide} style={{ marginTop: 12, alignItems: 'center', paddingVertical: 4 }}>
-        <Text style={{ color: MUTED, fontWeight: '700' }}>Pular guia</Text>
+        <Text style={{ color: MUTED, fontWeight: '600', fontSize: 14 }}>Pular guia</Text>
       </Pressable>
     </View>
   );
@@ -105,12 +105,12 @@ export function GuideHint({ here }: { here?: GuideStepId }) {
   const progress = guideProgress(state);
   const text = `Guia rápido (${progress.doneCount}/3) — próximo passo: ${def.hint}`;
   if (here === next) {
-    return <Text style={{ color: GREEN_DARK, fontWeight: '700', marginTop: 8 }}>{text}</Text>;
+    return <Text style={{ color: GREEN_DARK, fontWeight: '600', marginTop: 8, fontSize: 14 }}>{text}</Text>;
   }
   return (
     <Link href={def.href} asChild>
       <Pressable>
-        <Text style={{ color: GREEN_DARK, fontWeight: '700', marginTop: 8 }}>{text} →</Text>
+        <Text style={{ color: GREEN_DARK, fontWeight: '600', marginTop: 8, fontSize: 14 }}>{text}</Text>
       </Pressable>
     </Link>
   );

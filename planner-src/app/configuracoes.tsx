@@ -222,7 +222,7 @@ export default function ConfiguracoesScreen() {
       </View>
 
       {/* Barra de salvar no topo: o botão não fica mais perdido no fim da rolagem. */}
-      <View style={[styles.card, { marginTop: 12, backgroundColor: isDirty ? '#FFFBEB' : '#ECFDF5', borderColor: isDirty ? '#F59E0B' : BORDER }]}>
+      <View style={[styles.card, { marginTop: 12, backgroundColor: isDirty ? '#FFFFFF' : '#E6F2EF', borderColor: isDirty ? '#F59E0B' : BORDER }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontWeight: '700' }}>{isDirty ? 'Alterações não salvas' : 'Tudo salvo'}</Text>
@@ -237,7 +237,7 @@ export default function ConfiguracoesScreen() {
       </View>
 
       {/* ——— Compra Consciente ——— */}
-      <View style={[styles.card, { marginTop: 12, backgroundColor: '#ECFDF5' }]}>
+      <View style={[styles.card, { marginTop: 12, backgroundColor: '#E6F2EF' }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="health" size={16} color={GREEN} />
           <Text style={styles.section}>Compra Consciente — pacto do casal</Text>

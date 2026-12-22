@@ -1,4 +1,11 @@
-// Prepara dist/ para push via GitHub MCP (só arquivos texto UTF-8):
+// Prepara dist-single/ (SPA) para push via GitHub MCP (só texto UTF-8).
+//
+// POR QUE SPA E NÃO "static": o export estático do SDK 58 gera HTML de
+// SSR SEM o bundle JS e SEM o stylesheet do React Native Web — a página
+// abre como texto cru sem layout (bug provado em 22/12/2026, print do
+// Marcos no Android). O output "single" gera o index.html com os
+// scripts certos. Deep links ganham stubs <rota>.html (cópia do index)
+// porque o GitHub Pages serve /planner/bastao a partir de bastao.html.
 // - fonte Ionicons (binário) vira CDN jsDelivr na versão exata do pacote
 // - outras fontes do @expo/vector-icons são removidas (não usadas)
 // - ícones PNG viram SVG texto + apple-touch-icon em data URI
@@ -7,7 +14,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, 
 import { join, relative, dirname } from 'node:path';
 
 const root = new URL('../', import.meta.url).pathname;
-const dist = join(root, 'dist');
+const dist = join(root, 'dist-single');
 const out = join(root, '..', 'planner-do-casal-repo', 'planner');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -54,5 +61,16 @@ for (const file of walk(dist)) {
   kept += 1;
 }
 
-writeFileSync(join(out, 'icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><circle cx="176" cy="336" r="72" fill="#ffffff"/><circle cx="336" cy="176" r="72" fill="#ffffff" opacity="0.85"/><rect x="216" y="216" width="80" height="80" rx="20" fill="#ffffff" transform="rotate(45 256 256)"/></svg>\n`);
+writeFileSync(join(out, 'icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0F766E"/><circle cx="176" cy="336" r="72" fill="#ffffff"/><circle cx="336" cy="176" r="72" fill="#ffffff" opacity="0.85"/><rect x="216" y="216" width="80" height="80" rx="20" fill="#ffffff" transform="rotate(45 256 256)"/></svg>\n`);
 console.log(`planner/ pronto: ${kept + 1} arquivos texto`);
+
+// Stubs de rota (deep link no GitHub Pages) + trava anti-regressão:
+// se o index não referenciar o bundle, o build está quebrado e nada
+// pode ser publicado.
+const indexHtml = readFileSync(join(out, 'index.html'), 'utf8');
+if (!indexHtml.includes('_expo/static/js/web/entry-')) {
+  throw new Error('index.html sem bundle JS — export quebrado, publicação abortada');
+}
+const ROUTES = ['bastao', 'compras', 'tarefas', 'mais', 'agenda', 'habitos', 'metas', 'contas', 'saude', 'so-meu', 'configuracoes', 'login', 'privacidade'];
+for (const route of ROUTES) writeFileSync(join(out, `${route}.html`), indexHtml);
+console.log(`stubs de rota: ${ROUTES.length} + index com bundle verificado`);

@@ -8,8 +8,8 @@ export type PersonId = 'marcos' | 'rhayanne';
 export type Assignee = PersonId | 'ambos';
 
 export const PEOPLE: Record<PersonId, { name: string; short: string; color: string }> = {
-  marcos: { name: 'Marcos', short: 'M', color: '#2563EB' },
-  rhayanne: { name: 'Rhayanne', short: 'R', color: '#E85D75' },
+  marcos: { name: 'Marcos', short: 'M', color: '#0F766E' },
+  rhayanne: { name: 'Rhayanne', short: 'R', color: '#B3546B' },
 };
 
 export type Priority = 'baixa' | 'media' | 'alta';
