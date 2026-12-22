@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "android": {
+      "package": "dev.andejo.plannerdocasal",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "experiments": {
+      "typedRoutes": true,
+      "baseUrl": "/lastwar-tatico/planner"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "00000000-0000-0000-0000-000000000000"
+      },
+      "plannerSync": {
+        "url": "https://szrymhocsdoqeuykurba.supabase.co/functions/v1/planner-sync",
+        "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6cnltaG9jc2RvcWV1eWt1cmJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjE5MTAsImV4cCI6MjExMzUzNzkxMH0.d6Kn1k6rTJy22QmYJHU_mqjKPUurbq-0YYpsGeBBC-o"
+      }
+    },
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "dev.andejo.plannerdocasal",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Tirar foto da nota fiscal para registrar a compra.",
+        "NSPhotoLibraryUsageDescription": "Escolher foto ou print da nota fiscal."
+      },
+      "supportsTablet": false
+    },
+    "name": "Planner do Casal",
+    "newArchEnabled": true,
+    "orientation": "portrait",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#059669",
+          "icon": "./assets/icon.png"
+        }
+      ],
+      "expo-image-picker"
+    ],
+    "scheme": "plannerdocasal",
+    "slug": "planner-do-casal",
+    "splash": {
+      "backgroundColor": "#059669",
+      "image": "./assets/splash.png",
+      "resizeMode": "contain"
+    },
+    "userInterfaceStyle": "light",
+    "version": "0.1.0",
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "name": "Planner do Casal",
+      "shortName": "Planner Casal",
+      "themeColor": "#059669",
+      "backgroundColor": "#F9FAFB",
+      "lang": "pt-BR",
+      "description": "Agenda, tarefas, compras e Passa o Bastão para o casal."
+    }
+  }
+}
