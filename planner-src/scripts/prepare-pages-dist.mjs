@@ -10,7 +10,7 @@
 // - outras fontes do @expo/vector-icons são removidas (não usadas)
 // - ícones PNG viram SVG texto + apple-touch-icon em data URI
 // Saída em ../planner-do-casal-repo/planner/ pronta para push-files.
-import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, rmSync, copyFileSync, renameSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -67,8 +67,21 @@ console.log(`planner/ pronto: ${kept + 1} arquivos texto`);
 // Stubs de rota (deep link no GitHub Pages) + trava anti-regressão:
 // se o index não referenciar o bundle, o build está quebrado e nada
 // pode ser publicado.
+// GitHub Pages roda Jekyll e NÃO serve pastas começando com "_"
+// (provado 22/12: /planner/_expo/... = 404, sem .nojekyll na raiz do
+// repo). Renomear para expo/ e reescrever as referências evita mexer
+// no site vizinho que compartilha o repo.
+if (existsSync(join(out, '_expo'))) {
+  renameSync(join(out, '_expo'), join(out, 'expo'));
+  for (const file of walk(out)) {
+    if (file.endsWith('.js') || file.endsWith('.html')) {
+      const text = readFileSync(file, 'utf8');
+      if (text.includes('_expo/')) writeFileSync(file, text.replaceAll('_expo/', 'expo/'));
+    }
+  }
+}
 const indexHtml = readFileSync(join(out, 'index.html'), 'utf8');
-if (!indexHtml.includes('_expo/static/js/web/entry-')) {
+if (!indexHtml.includes('expo/static/js/web/entry-')) {
   throw new Error('index.html sem bundle JS — export quebrado, publicação abortada');
 }
 const ROUTES = ['bastao', 'compras', 'tarefas', 'mais', 'agenda', 'habitos', 'metas', 'contas', 'saude', 'so-meu', 'configuracoes', 'login', 'privacidade'];
